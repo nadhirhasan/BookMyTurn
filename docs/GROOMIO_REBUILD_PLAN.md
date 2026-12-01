@@ -47,7 +47,9 @@ provider is configured ([Final.md §21, §36](Final.md)).
 - [x] Applied to the hosted development project with both seeds (1 December 2026).
   `npm run check:supabase` passes.
 - [x] Hairstyle images uploaded (380 files: angle images and thumbnails).
-- [ ] Paste the reset-code email template into the dashboard.
+- [ ] Deferred: reset-code email template. Hosted Supabase only allows template edits after custom
+  SMTP is set up (Gmail for now, Resend once Groomio has a domain). Until then the default reset
+  email sends a link, so password reset by code does not work on hosted. Sign-up and sign-in work.
 
 Not in the prototype, kept by decision: appointments (request, list, cancel) and QR scanning.
 Changed from the prototype: sign-in uses an email address, because mobile-number accounts need an
