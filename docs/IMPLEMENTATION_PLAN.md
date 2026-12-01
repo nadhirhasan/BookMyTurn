@@ -2,15 +2,16 @@
 
 Plan prepared: 29 October 2026 (Asia/Colombo).
 
-Current stage: first three editable customer screens ready for design review.
-The remaining screens and clickable prototype are blocked by the Figma MCP
-Starter-plan tool-call limit. See [the design review](../design/README.md).
-[Planning PR #1](https://github.com/nadhirhasan/BookMyTurn/pull/1) is merged.
-[Design review PR #2](https://github.com/nadhirhasan/BookMyTurn/pull/2) is open as
-a draft; user design verification remains pending.
-An initial Customer foundation exists locally, but its visual direction was
-rejected in review. Pause UI development until gate 00A below is complete.
-No Supabase database changes have been made.
+Current stage: complete shared database implemented and validated before more
+app integration, by user instruction on 30 October 2026. Milestones 02/02B await
+PR review/merge. Resume app integration one feature at a time after this gate.
+The user approved the runnable customer UI and requested database integration.
+Client/session handling and private profiles are implemented. The migration is
+applied to the configured BookMyTurn project; hosted permission tests, cleanup,
+public-key connectivity and anonymous-access denial passed on 30 October 2026.
+Planning PR #1 is merged. Design PR #2 and discovery PR #3 remain open; this
+feature is stacked on the discovery branch in a separate PR by user instruction
+to continue. Completion boxes remain unchecked until acceptance and merge.
 
 ## 1. Agreed direction
 
@@ -85,8 +86,10 @@ For each milestone:
 
 1. Confirm the previous milestone is validated and user-reviewed. Create a branch
    from up-to-date `main`, such as `feat/03-customer-auth`.
-2. Implement only that milestone. Add database migrations alongside the feature
-   that requires them; do not build the entire schema upfront.
+2. Implement only that milestone. Updated on 30 October 2026: create and verify
+   the complete shared database first, as requested by the user; then integrate
+   each app feature against it. See [DATABASE_PLAN.md](DATABASE_PLAN.md). Add
+   later migrations when verified integration requirements change the model.
 3. Run relevant checks. For database changes, exercise real development-project
    behavior and row-level security with separate test identities. For UI changes,
    verify the runnable screen on the agreed phone/emulator and browser preview.
@@ -171,7 +174,8 @@ feature-PR workflow are clear. No app or database implementation belongs in this
   link the clickable prototype. Pending the Figma tool-call allowance.
 - [ ] Validate: inspect actual Figma exports for layout, typography, density,
   contrast, images, state clarity and prototype navigation at iPhone dimensions.
-- [ ] Complete: user verifies the Figma design and the corresponding PR is merged.
+- [x] User approved the three discovery screens and authorised their implementation.
+- [ ] Complete: remaining journey/prototype validated and design PR merged.
 
 Acceptance: the design shows how a customer compares salon waits, chooses when
 to go, joins/checks in or requests a future time. Follow the real-app reference
@@ -183,25 +187,28 @@ the corresponding backend feature has been implemented.
 
 ### 01. Bootstrap the Customer app and development checks
 
-- [ ] Implemented
-- [ ] Validated
+- [x] Implemented
+- [x] Validated: automated checks and user acceptance of the runnable UI; Android
+  physical-device coverage remains pending.
 - [ ] Complete
 
 Scope: npm workspace, Expo Customer app, TypeScript, navigation shell, brand theme,
 safe-area/keyboard handling, environment example/loading, and basic CI for lint,
 type checks and applicable tests. Choose a stable Expo SDK compatible with the
-actual test device at implementation time. No salon features yet.
-The initial local UI draft is not approved. Rework the shell against the approved
-Figma design after gate 00A, rather than treating the existing draft as the design.
+actual test device at implementation time. The user subsequently authorised the
+approved discovery screens in this first feature; use local fictional data.
+Persistence, QR entry and full discovery scope remain in milestone 04.
 
 Acceptance: clean install and documented commands work; the branded shell runs
-on the agreed phone/emulator and web preview. Missing configuration gives an
-actionable message. CI passes. Do not expose secret values in logs.
+on the agreed phone/emulator and web preview. Discovery remains usable without configuration; document the connection setup
+for milestone 02. CI passes. Do not expose secret values in logs.
 
 ### 02. Connect Supabase and establish the account database
 
-- [ ] Implemented
-- [ ] Validated
+- [x] Client/session source, profile migration and tests prepared.
+- [x] Hosted migration applied.
+- [x] Implemented
+- [x] Validated
 - [ ] Complete
 
 Scope: Supabase client/session lifecycle; minimal account profile linked to
@@ -213,6 +220,23 @@ Acceptance: connectivity works with the publishable key. Two test users can read
 and update permitted fields on their own profiles; neither can access or alter
 the other's private record. An unauthenticated caller cannot access private
 profiles. Record migration execution and cleanup evidence, not just SQL review.
+
+### 02B. Complete shared database before further app integration
+
+Added by user instruction on 30 October 2026. This supersedes incremental table
+creation in later milestones; their UI/command validation gates still apply.
+
+- [x] Complete domain and access plan: [DATABASE_PLAN.md](DATABASE_PLAN.md).
+- [x] Additive schema and constraint/permission test suite prepared.
+- [x] Fresh PostgreSQL validation passed.
+- [x] Hosted schema applied and real-role verification passed.
+- [ ] Complete: user acceptance and feature PR merge.
+
+Scope: catalog, staff membership/permissions, schedules, queues, appointments,
+hairstyle requests, actual services, sales, commission accrual/settlement,
+operating/capital expenses, reviews, private notifications and audit history.
+Schema creation does not complete later app features or open raw business writes.
+Evidence: [SCHEMA_VALIDATION.md](../supabase/SCHEMA_VALIDATION.md).
 
 ### 03. Optional customer sign-up, sign-in and account lifecycle
 
@@ -543,19 +567,19 @@ credentials, access tokens, real customer data or account passwords in this log.
   text, vector geometry, instances and discrete photo layers. The first render
   revealed filled SVG wrapper boxes; those were corrected and the new render
   was inspected. See `design/reviews/customer-discovery.png`.
-- Remaining: queue/check-in, appointment/account states, prototype navigation,
-  user design verification and implementation. Figma returned a Starter-plan
+- Remaining: queue/check-in, appointment/account states and prototype navigation.
+  The user approved the three composed screens and requested implementation. Figma returned a Starter-plan
   tool-call-limit error before the queue composition ran. The remaining scripts
   are prepared locally but are not claimed as completed Figma screens.
 - Visual direction: user explicitly rejected dark/blue themes. Use the light,
   neutral direction in DESIGN_DIRECTION.md; the source idea files are historical
   requirements and their old colour rules no longer apply.
-- UI development: paused for design. Keep the local engineering draft available;
-  do not mark milestone 01 validated or complete based only on build checks.
+- UI development: resumed for the three approved discovery screens by explicit
+  user instruction. Native device verification and PR merge remain required.
 - Design PR: [#2](https://github.com/nadhirhasan/BookMyTurn/pull/2), draft against
   `main` from `design/customer-experience`. Whitespace, source-syntax and design-only
   staging checks passed. Local `.env` values and private upload/session artifacts
-  were excluded. User verification and design PR merge remain pending.
+  were excluded. The first three screens are user-approved; design PR merge remains pending.
 
 ### Entry format for subsequent milestones
 
@@ -570,3 +594,94 @@ Outstanding checks or limitations:
 User verification:
 Merge:
 ```
+
+### Milestone 01 and discovery preview ? implementation
+
+- Implemented: approved Home, salon comparison and salon availability in Expo;
+  exact DM Sans/photography/Lucide assets, guest search, sorting, filtering,
+  selectable estimated windows and honest pending-feature notices.
+- Scope adjustment: user explicitly approved implementing these three screens.
+  Milestone 04 is only partially demonstrated; no persistence, QR entry, barber
+  profile or live forecast is claimed. Milestones 02/03 remain next.
+- Validation: lint/types and Expo Doctor (21/21) passed; nine browser journeys
+  passed including four viewport widths. Web, iOS and Android bundle export
+  passed. See CUSTOMER_FOUNDATION.md and docs/reviews for evidence/limits.
+- Database: no migration or mutation. Supabase connectivity is not yet tested.
+- PR: [#3](https://github.com/nadhirhasan/BookMyTurn/pull/3), stacked on design PR #2.
+- Clean installation: npm ci passed.
+- CI: see the checks on feature PR #3 for the current result.
+- Outstanding: physical iPhone/Android runtime verification and user review.
+  Network audit reports 11 Expo dependency findings; no forced incompatible
+  downgrade applied. Full Figma journey remains limited by its tool allowance.
+- User verification: Figma discovery approved; runnable app pending.
+- Merge: pending; do not tick the full validation/completion gates yet.
+
+Cold browser loading: initial CI exposed controls before client handlers were
+attached. The app now shows its loading state through hydration; a regression
+check holds JavaScript requests, verifies controls stay hidden, then verifies
+search after scripts load. Native font-loading behavior is preserved.
+
+### Milestone 02 - Supabase account foundation (validated; review pending)
+
+- PR: [#4](https://github.com/nadhirhasan/BookMyTurn/pull/4), stacked on #3.
+- User acceptance: runnable discovery UI accepted; database integration requested.
+  User chose to add/authorise Supabase for migration application and validation.
+- Implemented locally: lazy typed client using public configuration, persistent
+  session wiring, native refresh lifecycle, stale-result/error/cleanup handling,
+  and self-profile read/display-name helpers. No auth screens or automatic signups.
+- Migration prepared: Auth-linked private customer profiles, server provisioning,
+  own-row read/update policies, display-name-only update grants, immutable identity
+  and timestamps, and no anonymous access or editable role fields.
+- Tests prepared: configuration/session unit suite, two-identity SQL permission
+  suite with rollback, PostgreSQL 17 CI service and repeatable public-key probe.
+- Validation: 11 unit checks plus lint/types passed. Expo Doctor previously passed
+  21/21. Both iOS and Android bundle exports passed after resuming. Browser and
+  PostgreSQL CI results are recorded in the feature PR when completed.
+- Hosted deployment (30 October 2026): authorised connection matched BookMyTurn
+  to the configured project; inspection found no application tables or accounts.
+  Applied `customer_profiles` through the migration tool, recorded as version
+  `20261030015043`. The unchanged local SQL file was renamed to this version so
+  later CLI deployment does not try to apply the same migration twice.
+- Hosted permission suite: passed against real Auth schema/roles, covering two
+  customer subjects, own updates, cross-user denial, grants, metadata isolation,
+  constraints and deletion cascade. All fixtures rolled back; a separate query
+  confirmed zero Auth users and zero profiles remained. No emails or API sessions
+  were created by these SQL tests.
+- Public-key probe: Auth reachable, email confirmation remains enabled, and
+  anonymous profile access denied. Security and performance advisors: no findings.
+  Generated hosted types match the row/insert contract; the client Update type
+  intentionally narrows to the display-name column permitted by grants.
+- CI on `ab09324`: [both jobs passed](https://github.com/nadhirhasan/BookMyTurn/actions/runs/40987413750),
+  including clean install, lint/types, 11 unit tests, web export, nine browser
+  journeys and the PostgreSQL 17 suite. Migration filename/evidence changes will
+  run CI again before handoff.
+- Outstanding: user review and PR merge. Signed-token authentication and native
+  signed-in session restoration remain milestone 03 checks.
+- Previous attempt: approval review hit a usage limit before browser/native checks
+  could start. On resume both native exports, source checks, 11 unit tests and all
+  nine browser journeys passed; the isolated test server was closed.
+- CI note: the migration applied in PostgreSQL 17. The first permission run
+  failed because GRANT requires the temporary schema namespace rather than the
+  pg_temp alias; the test helper was corrected. Latest CI results are on PR #4.
+- Scope/deployment guide: [supabase/README.md](../supabase/README.md).
+- Merge and milestone completion: pending; do not advance to sign-in/sign-up yet.
+
+### Milestone 02B - complete shared database (validated; review pending)
+
+- User superseded incremental table creation: plan and create the full shared
+  database, then connect app features one by one.
+- PR: [#5](https://github.com/nadhirhasan/BookMyTurn/pull/5), stacked on #4.
+- Plan: [DATABASE_PLAN.md](DATABASE_PLAN.md), written before migration work.
+- Implemented: 34 additional tables (35 including profiles), catalog, staff,
+  operational and financial relationships, constrained reservations/completion,
+  secure reads, closed business writes, sanitized public reviews and audit history.
+- Hosted migration `20261030023943` applied after the clean PostgreSQL 17 suites
+  passed. Both real Supabase role suites passed; independent counts confirmed
+  fixture cleanup and RLS on all 35 tables. No Auth settings or app UI changed.
+- Seeded: exactly 13 approved closed-by-default salons, 23 hairstyle categories
+  and expense categories; no fictional operational workload or financial totals.
+- Security advisors: no findings. Performance: 32 informational unused-index
+  notices retained for future workload review. Public schema types exported.
+- Evidence and limits: [SCHEMA_VALIDATION.md](../supabase/SCHEMA_VALIDATION.md).
+- Pending: user acceptance/PR merge, then per-feature API/UI integration. Creating
+  tables does not tick later feature milestones or claim forecasting is implemented.
