@@ -5,6 +5,7 @@ import { ActivityIndicator, Animated, Easing, Image, Modal, Platform, Pressable,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { X, type LucideIcon } from 'lucide-react-native';
+import { Icon as Glyph, type IconName } from './Icon';
 import { PressableMotion } from './PressableMotion';
 import { useMotionPreference } from './RouteMotion';
 import { colors, fonts, layout, palette, shadows, type } from '@/theme';
@@ -31,14 +32,14 @@ export function Gradient({ from, to, angle = 135, stop = 1, radius = 0, style, c
 }
 
 export type ButtonVariant = 'primary' | 'ghost' | 'soft' | 'danger';
-export function Btn({ label, onPress, variant = 'primary', size = 'md', block = false, icon: Icon, disabled = false, loading = false, accessibilityLabel, style, testID }: {
-  label: string; onPress: () => void; variant?: ButtonVariant; size?: 'md' | 'sm' | 'lg'; block?: boolean; icon?: LucideIcon; disabled?: boolean; loading?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; testID?: string;
+export function Btn({ label, onPress, variant = 'primary', size = 'md', block = false, icon: Icon, glyph, disabled = false, loading = false, accessibilityLabel, style, testID }: {
+  label: string; onPress: () => void; variant?: ButtonVariant; size?: 'md' | 'sm' | 'lg'; block?: boolean; icon?: LucideIcon; glyph?: IconName; disabled?: boolean; loading?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; testID?: string;
 }) {
   const fg = variant === 'primary' ? colors.onAction : variant === 'danger' ? palette.badInk : palette.tealDark;
   const sm = size === 'sm';
   return <PressableMotion testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ busy: loading }} disabled={disabled || loading} onPress={onPress}
     style={[k.btn, sm && k.btnSm, size === 'lg' && k.btnLg, block && { alignSelf: 'stretch' }, variant === 'ghost' && k.btnGhost, variant === 'soft' && { backgroundColor: palette.tealLight }, variant === 'danger' && { backgroundColor: palette.badSoft }, style]}>
-    {loading ? <ActivityIndicator size="small" color={fg} accessible={false}/> : Icon ? <Icon size={sm ? 14 : 18} color={fg} strokeWidth={1.8}/> : null}
+    {loading ? <ActivityIndicator size="small" color={fg} accessible={false}/> : glyph ? <Glyph name={glyph} size={sm ? 'sm' : 'md'} color={fg}/> : Icon ? <Icon size={sm ? 14 : 18} color={fg} strokeWidth={1.8}/> : null}
     <Text numberOfLines={2} style={[type.button, sm && { fontSize: 12 }, { color: fg, textAlign: 'center', flexShrink: 1 }]}>{label}</Text>
   </PressableMotion>;
 }
@@ -69,7 +70,7 @@ export function ChipRow({ children, wrap = false }: { children: ReactNode; wrap?
 
 /** Segmented control (`.seg`): equal-width options on a tinted track. */
 export function Seg<T extends string>({ options, value, onChange, style }: { options: { value: T; label: string; icon?: LucideIcon }[]; value: T; onChange: (v: T) => void; style?: StyleProp<ViewStyle> }) {
-  return <View accessibilityRole="tablist" style={[k.seg, style]}>{options.map(o => { const on = o.value === value; return <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={o.label} onPress={() => onChange(o.value)} style={[k.segBtn, on && k.segOn]}>
+  return <View accessibilityRole="tablist" style={[k.seg, style]}>{options.map(o => { const on = o.value === value; return <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={o.label} onPress={() => onChange(o.value)} style={[k.segBtn, on && k.segOn]}>
     {o.icon && <o.icon size={14} color={on ? colors.onAction : palette.steel} strokeWidth={1.8}/>}
     <Text numberOfLines={1} style={[k.segText, { color: on ? colors.onAction : palette.steel }]}>{o.label}</Text>
   </Pressable>; })}</View>;
@@ -91,8 +92,8 @@ export function Field({ label, error, hint, style, inputStyle, optional = false,
 }
 
 /** Amber prototype/notice strip (`.demo-note`). */
-export function Note({ children, icon: Icon, style }: { children: ReactNode; icon?: LucideIcon; style?: StyleProp<ViewStyle> }) {
-  return <View style={[k.note, style]}>{Icon && <Icon size={14} color={palette.noteInk} strokeWidth={1.8}/>}<Text style={[type.small, { color: palette.noteInk, flex: 1 }]}>{children}</Text></View>;
+export function Note({ children, icon: Icon, glyph, style }: { children: ReactNode; icon?: LucideIcon; glyph?: IconName; style?: StyleProp<ViewStyle> }) {
+  return <View style={[k.note, style]}>{glyph ? <Glyph name={glyph} size="sm" color={palette.noteInk}/> : Icon && <Icon size={14} color={palette.noteInk} strokeWidth={1.8}/>}<Text style={[type.small, { color: palette.noteInk, flex: 1 }]}>{children}</Text></View>;
 }
 
 export function ProgressBar({ value, track = palette.tealLight, fill, height = 8, style }: { value: number; track?: string; fill?: string; height?: number; style?: StyleProp<ViewStyle> }) {
@@ -120,8 +121,8 @@ export function Skeleton({ height = 16, width = '100%', radius = 14, style }: { 
   return <Animated.View aria-hidden style={[{ height, width, borderRadius: radius, backgroundColor: palette.skeleton, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.6] }) }, style]}/>;
 }
 
-export function Avatar({ name, size = 48, color = palette.steel, uri, status }: { name: string; size?: number; color?: string; uri?: string | null; status?: 'available' | 'break' | 'off' | null }) {
-  const initials = name.trim().split(/\s+/).map(w => w[0] ?? '').slice(0, 2).join('').toUpperCase() || '?';
+export function Avatar({ name, size = 48, color = palette.steel, uri, status, letters = 2 }: { name: string; size?: number; color?: string; uri?: string | null; status?: 'available' | 'break' | 'off' | null; letters?: 1 | 2 }) {
+  const initials = name.trim().split(/\s+/).map(w => w[0] ?? '').slice(0, letters).join('').toUpperCase() || '?';
   return <View style={{ width: size, height: size }}>
     {uri ? <Image source={{ uri }} accessibilityLabel={`${name} photo`} style={{ width: size, height: size, borderRadius: size / 2 }}/>
       : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.headBold, fontSize: size * 0.31, color: colors.onAction }}>{initials}</Text></View>}

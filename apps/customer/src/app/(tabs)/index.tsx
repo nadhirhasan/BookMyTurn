@@ -1,39 +1,90 @@
 import { router } from 'expo-router';
-import { ArrowUpRight, CalendarCheck2, Clock3, ScanLine, Store, Sun, UserRound } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SalonGrid } from '@/components/SalonCard';
-import { Screen, SearchField, SectionHeading, StatusPill } from '@/components/UI';
-import { EmptyState } from '@/components/Experience';
-import { DataStatus, useRefreshOnFocus } from '@/components/CustomerUI';
-import { salonDisplay, searchSalons } from '@/data/salons';
-import { activeAppointment, activeQueue, statusLabel, time, visitDate } from '@/lib/customer-types';
-import { useCustomer } from '@/providers/CustomerProvider';
-import { PressableMotion } from '@/components/PressableMotion';
-import { useSession } from '@/providers/SessionProvider';
-import { getMyProfile } from '@/lib/supabase/profiles';
-import { colors, fonts, type } from '@/theme';
-export default function HomeScreen() {
- const [query,setQuery]=useState(''),[filter,setFilter]=useState('All salons');
- const {catalog,visits,qrQueues}=useCustomer();useRefreshOnFocus();
- const session=useSession(),uid=session.status==='authenticated'?session.session?.user.id:null;
- const [greeting,setGreeting]=useState<{uid:string;name:string}|null>(null);
- useEffect(()=>{if(!uid)return;let active=true;void getMyProfile().then(p=>{if(active&&p?.display_name)setGreeting({uid,name:p.display_name.trim().split(/\s+/)[0]!});},()=>{});return()=>{active=false;};},[uid]);
- const salons=catalog?.salons.map(s=>salonDisplay(s,catalog)).sort((a,b)=>Number(b.open)-Number(a.open)||(a.wait?.[0]??Infinity)-(b.wait?.[0]??Infinity))??[];
- const results=searchSalons(salons,query).filter(s=>filter==='All salons'||filter==='Open now'&&s.open||filter==='No queue'&&s.open&&s.waiting===0&&s.wait?.[0]===0);
- const queue=[...visits.queues,...qrQueues].find(activeQueue),booking=visits.appointments.filter(activeAppointment).sort((a,b)=>(a.confirmed_start??a.requested_start).localeCompare(b.confirmed_start??b.requested_start))[0];
- return <Screen title="Groomio" home tab brandHeader header={<View style={{backgroundColor:colors.background}}><View style={s.hero}>
-  <View style={s.header}><CalendarCheck2 size={27} color={colors.onAction}/><Text style={[type.section,{flex:1,fontSize:20,color:colors.onAction}]}>Groomio</Text><PressableMotion accessibilityRole="button" accessibilityLabel="Scan salon QR" onPress={()=>router.push('/scan')} style={s.icon}><ScanLine size={22} color={colors.onAction}/></PressableMotion><PressableMotion accessibilityRole="button" accessibilityLabel="Account" onPress={()=>router.navigate('/profile')} style={[s.icon,{backgroundColor:colors.card,borderRadius:22}]}><UserRound size={21} color={colors.action}/></PressableMotion></View>
-  <View style={{gap:7,paddingTop:12,paddingBottom:18}}><Text accessibilityRole="header" numberOfLines={1} style={{fontFamily:fonts.bold,fontSize:27,lineHeight:34,color:colors.onAction}}>Hi {greeting&&greeting.uid===uid?greeting.name:'there'} 👋</Text><Text style={[type.body,{color:colors.onBrandMuted}]}>Find your next haircut. Skip the long wait.</Text></View>
-  <SearchField value={query} onChange={setQuery} onSubmit={()=>router.navigate({pathname:'/salons',params:{q:query}})}/>
- </View></View>}>
-  <DataStatus skeleton/>
-  <View style={{flexDirection:'row',justifyContent:'space-around',gap:14}}>{[{label:'All salons',Icon:Store},{label:'No queue',Icon:Clock3},{label:'Open now',Icon:Sun}].map(({label,Icon})=><PressableMotion key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:filter===label}} onPress={()=>setFilter(label)} style={{alignItems:'center',gap:8,flex:1}}><View style={{width:66,height:66,borderRadius:20,backgroundColor:filter===label?colors.action:colors.raised,alignItems:'center',justifyContent:'center'}}><Icon size={27} strokeWidth={1.6} color={filter===label?colors.onAction:colors.action}/></View><Text style={[type.caption,{color:filter===label?colors.action:colors.text,fontFamily:fonts.semibold}]}>{label}</Text></PressableMotion>)}</View>
-  {!query.trim()&&queue&&<Pressable accessibilityRole="button" accessibilityLabel="Track my queue" onPress={()=>router.push(`/queue-entry/${queue.id}`)} style={s.active}><StatusPill label={['joined','arrived'].includes(queue.status)?'Waiting':statusLabel(queue.status)} tone="success"/><View style={s.line}><View style={{flex:1,gap:4}}><Text style={type.section}>Your turn is on its way</Text><Text style={type.caption}>{catalog?.salons.find(s=>s.id===queue.salon_id)?.name??queue.salon_name??'Your salon'} · Code {queue.reference}</Text></View><ArrowUpRight color={colors.green} size={23}/></View></Pressable>}
-  {!query.trim()&&!queue&&booking&&<Pressable accessibilityRole="button" accessibilityLabel="View my appointment" onPress={()=>router.navigate('/appointments')} style={s.active}><StatusPill label={statusLabel(booking.status)} tone={booking.status==='confirmed'?'success':'warning'}/><Text style={type.section}>{visitDate(booking.confirmed_start??booking.requested_start)} · {time(booking.confirmed_start??booking.requested_start)}</Text><Text style={type.caption}>View your appointment</Text></Pressable>}
-  <SectionHeading title={query.trim()?'Matching salons':'Salons for you'} action="See all" onPress={()=>router.navigate('/salons')}/>
-  <SalonGrid salons={query.trim()?results:results.slice(0,4)}/>
-  {catalog&&!results.length&&<EmptyState icon={Store} title={query.trim()?'No matching salons':'No salons for this selection'} description="Try another name or filter, or check back as salons open their doors."/>}
- </Screen>;
+import { useState } from 'react';
+import { Image, Text, TextInput, View } from 'react-native';
+import { Btn, Card, Chip, ChipRow, Pill, Skeleton } from '@/components/kit';
+import { Icon } from '@/components/Icon';
+import { CTop, Hello, SalonArt, Screen, StyleChip, s } from '@/components/groomio/ui';
+import { mediaUrl } from '@/lib/groomio/api';
+import { countdownText, useCountdown } from '@/lib/groomio/time';
+import { isActive, type Salon } from '@/lib/groomio/types';
+import { useGroomio } from '@/providers/GroomioProvider';
+import { fonts, palette, type } from '@/theme';
+
+type Filter = 'all' | 'open' | 'short' | 'top';
+const FILTERS: [Filter, string][] = [['all', 'All'], ['open', 'Open now'], ['short', 'Shortest queue'], ['top', 'Top rated']];
+
+export function matches(salon: Salon, query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = `${salon.name} ${salon.area} ${salon.address} ${salon.services.map(v => v.name).join(' ')}`.toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
 }
-const s=StyleSheet.create({hero:{backgroundColor:colors.action,borderBottomLeftRadius:32,borderBottomRightRadius:32,paddingHorizontal:20,paddingTop:8,paddingBottom:24},header:{minHeight:56,flexDirection:'row',alignItems:'center',gap:9},icon:{width:44,height:44,alignItems:'center',justifyContent:'center'},line:{flexDirection:'row',alignItems:'center',gap:12},active:{padding:16,borderRadius:20,backgroundColor:colors.mint,gap:10}});
+
+export function SalonRow({ salon }: { salon: Salon }) {
+  const photo = mediaUrl('branch-media', salon.photos[0]);
+  return <Card onPress={() => router.push({ pathname: '/salon/[slug]', params: { slug: salon.slug } })} accessibilityLabel={`${salon.name}, ${salon.open ? 'open' : 'closed'}, ${salon.queue} in queue`} style={{ flexDirection: 'row', gap: 12 }}>
+    <View style={{ width: 96, height: 96, borderRadius: 14, overflow: 'hidden' }}>
+      {photo ? <Image source={{ uri: photo }} accessibilityLabel={salon.name} style={{ width: '100%', height: '100%' }} resizeMode="cover"/> : <SalonArt hue={salon.hue} style={{ width: '100%', height: '100%' }}/>}
+    </View>
+    <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+      <Text style={type.h3}>{salon.name}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon name="pin" size="sm" color={palette.text2}/><Text style={type.small} numberOfLines={1}>{salon.area}</Text></View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+        {salon.rating != null ? <Text style={[type.label, { fontSize: 12 }]}><Text style={{ color: palette.star }}>★</Text> {salon.rating.toFixed(1)}</Text> : <Pill label="New"/>}
+        {salon.reviewCount > 0 && <Text style={type.caption}>({salon.reviewCount})</Text>}
+        <Pill label={salon.open ? 'Open' : 'Closed'} tone={salon.open ? 'ok' : 'grey'}/>
+      </View>
+      <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: palette.tealDark }}>{salon.open ? `${salon.queue} in queue` : `Opens ${salon.opensAt}`}</Text>
+    </View>
+  </Card>;
+}
+
+export default function Home() {
+  const { profile, isGuest, salons, salonsError, refreshSalons, ticket, draft, setDraft, styleById } = useGroomio();
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const left = useCountdown(ticket);
+  const h = new Date().getHours();
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const first = profile?.name?.trim().split(/\s+/)[0];
+  const picked = styleById(draft.style);
+
+  let list = (salons ?? []).filter(b => matches(b, query));
+  if (filter === 'open') list = list.filter(b => b.open);
+  if (filter === 'short') list = [...list].sort((a, b) => a.queue - b.queue);
+  if (filter === 'top') list = [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+
+  return <Screen tabs testID="home">
+    <CTop title="Explore salons"/>
+    <Hello>
+      <Text accessibilityRole="header" style={type.hero}>{greeting}{!isGuest && first ? `, ${first}` : ''}</Text>
+      <Text style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.85 }}>Pick the salon you&apos;ll visit and join its queue from anywhere.</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 12, marginTop: 14 }}>
+        <Icon name="search" color={palette.steel}/>
+        <TextInput accessibilityLabel="Search salons, areas or services" placeholder="Search salons, areas or services" placeholderTextColor={palette.text2} value={query} onChangeText={setQuery}
+          autoCorrect={false} returnKeyType="search" style={{ flex: 1, paddingVertical: 12, fontFamily: fonts.medium, fontSize: 14, color: palette.text, outlineStyle: 'none' } as object}/>
+      </View>
+    </Hello>
+    {picked && <Card flat style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderColor: palette.teal, backgroundColor: palette.tealLight }}>
+      <StyleChip style={picked}/><Text style={[type.caption, { flex: 1 }]}>Selected for your next queue. Choose a salon to attach it.</Text>
+      <Btn label="Clear" variant="soft" size="sm" onPress={() => setDraft({ style: null })}/>
+    </Card>}
+    {ticket && isActive(ticket.status) && <Card onPress={() => router.navigate('/queue')} accessibilityLabel="Open your queue" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderColor: palette.teal, backgroundColor: palette.tealLight }}>
+      <Text style={[s.codeTag, { backgroundColor: '#fff' }]}>{ticket.token}</Text>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={type.label}>{ticket.status === 'not_arrived' ? `${countdownText(left)} left to arrive` : 'You are checked in'} · {ticket.salon.name}</Text>
+        <Text style={type.caption}>Tap to open your queue</Text>
+      </View>
+      <View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="back" color={palette.text}/></View>
+    </Card>}
+    <ChipRow>{FILTERS.map(([v, l]) => <Chip key={v} label={l} on={filter === v} onPress={() => setFilter(v)}/>)}</ChipRow>
+    <View style={{ gap: 10 }}>
+      <Text accessibilityRole="header" style={type.section}>Explore salons</Text>
+      {salonsError ? <Card style={{ alignItems: 'center', gap: 10 }}><Text style={[type.body, { textAlign: 'center' }]}>{salonsError}</Text><Btn label="Try again" variant="soft" onPress={() => void refreshSalons()}/></Card>
+        : !salons ? [0, 1, 2].map(i => <Skeleton key={i} height={128} radius={18}/>)
+        : !salons.length ? <Card style={{ alignItems: 'center', gap: 6 }}><Text style={type.label}>No salons are live yet</Text><Text style={[type.small, { textAlign: 'center' }]}>Salons appear here after they register and are approved.</Text></Card>
+        : list.length ? list.map(b => <SalonRow key={b.id} salon={b}/>)
+        : <Card><Text style={[type.body, { color: palette.text2, textAlign: 'center' }]}>No salons match your search.</Text></Card>}
+    </View>
+  </Screen>;
+}

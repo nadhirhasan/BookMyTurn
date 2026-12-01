@@ -4,3 +4,10 @@ project_id = "bookmyturn"
 
 [auth.email]
 enable_confirmations = false
+# Password reset uses a 6-digit code typed into the app, valid for 10 minutes.
+otp_length = 6
+otp_expiry = 600
+
+[auth.email.template.recovery]
+subject = "Your Groomio password reset code"
+content_path = "./supabase/templates/recovery.html"

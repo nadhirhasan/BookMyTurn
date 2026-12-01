@@ -12,7 +12,8 @@ export default defineConfig({
   webServer: {
     command: 'node ../../node_modules/expo/bin/cli start --web --port 8082',
     url: 'http://127.0.0.1:8082',
-    reuseExistingServer: false,
+    // Locally, reuse a server you started yourself (Playwright can orphan it on Windows); CI always starts fresh.
+    reuseExistingServer: !process.env.CI,
     timeout: 120000,
     env: {
       CI: '1',
