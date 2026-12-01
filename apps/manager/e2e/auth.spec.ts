@@ -69,3 +69,21 @@ test('forgot password sends a 6-digit code request', async ({ page }) => {
   await expect(vt(page, `If an account exists for ${USERS.manager.email}, a 6-digit code is on its way.`, { exact: false })).toBeVisible();
   await expect(page.getByLabel('6-digit code')).toBeVisible();
 });
+
+test('an invited barber creates their own account and lands on their queue', async ({ page }) => {
+  const world = createWorld();
+  await world.install(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create your staff account' }).click();
+  await page.getByLabel('Your name').fill('Rizwan Careem');
+  await page.getByLabel('Email address', { exact: true }).last().fill(USERS.barber.email);
+  await page.getByLabel('Create password').fill(PASSWORD);
+  await page.getByLabel('Confirm password').fill('different password');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(vt(page, 'The two passwords do not match.')).toBeVisible();
+  await page.getByLabel('Confirm password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(vt(page, 'Welcome to Groomio.')).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveText(['My queue', 'Now serving']);
+  expect(world.staff.find(s => s.name === 'Rizwan Careem')!.user).toBe(USERS.barber.id);
+});

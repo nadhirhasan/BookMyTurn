@@ -349,6 +349,13 @@ export function createWorld() {
         if (path.endsWith('/user')) return who ? route.fulfill({ json: userOf(who) }) : route.fulfill({ status: 401, json: { code: 'no_session', msg: 'No session' } });
         if (path.endsWith('/logout')) { signedIn = null; return route.fulfill({ status: 204 }); }
         if (path.endsWith('/recover')) return route.fulfill({ json: {} });
+        if (path.endsWith('/signup')) {
+          const b = route.request().postDataJSON();
+          const u = Object.values(USERS).find(x => x.email === b.email);
+          if (!u) return route.fulfill({ status: 400, json: { code: 'validation_failed', msg: 'Unexpected test email' } });
+          signedIn = u.id;
+          return route.fulfill({ json: sessionOf(u) });
+        }
         if (path.endsWith('/token')) {
           const b = route.request().postDataJSON();
           const u = Object.values(USERS).find(x => x.email === b.email);

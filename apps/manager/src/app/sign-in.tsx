@@ -15,6 +15,7 @@ export default function SignIn() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState<'closed' | 'request' | 'code'>('closed');
+  const [joining, setJoining] = useState(false);
   const submit = async () => {
     setBusy(true);
     const r = await staffAuth.signIn(id, pw);
@@ -36,12 +37,18 @@ export default function SignIn() {
       </View>
       <Btn block size="lg" glyph="login" label="Sign in" loading={busy} onPress={() => void submit()}/>
     </Card>
+    <Card flat style={{ gap: 8 }}>
+      <Text style={type.label}>Joining a salon team?</Text>
+      <Text style={type.caption}>If your salon owner added your email address, create your own {brand.name} password here. Your account opens your salon automatically.</Text>
+      <Btn variant="ghost" glyph="user" label="Create your staff account" onPress={() => setJoining(true)} style={{ alignSelf: 'flex-start' }}/>
+    </Card>
     <Card flat style={{ gap: 4 }}>
       <Text style={type.label}>New to {brand.name}?</Text>
       <Text style={type.caption}>Salon registration opens in a coming update. Until then, the {brand.name} team sets up new salons.</Text>
     </Card>
     <Note glyph="shield">Staff accounts are added by the salon owner. Create your own {brand.name} password with the email your owner added, then sign in here. {brand.name} never asks for your Gmail or other account passwords.</Note>
     <ForgotPassword step={forgot} setStep={setForgot} initial={id}/>
+    {joining && <CreateAccount initial={id} onClose={() => setJoining(false)}/>}
   </ScrollView>;
 }
 
@@ -80,4 +87,25 @@ function ForgotPassword({ step, setStep, initial }: { step: 'closed' | 'request'
       <Btn label="Reset password" block loading={busy} onPress={() => void apply()}/>
     </Sheet>
   </>;
+}
+
+function CreateAccount({ initial, onClose }: { initial: string; onClose: () => void }) {
+  const toast = useToast();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState(initial);
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [busy, setBusy] = useState(false);
+  const create = async () => {
+    setBusy(true); const r = await staffAuth.register(name, email, pw, pw2); setBusy(false);
+    if (!r.ok) { toast(r.error); return; }
+    onClose(); toast(`Welcome to ${brand.name}.`, 'good');
+  };
+  return <Sheet visible title="Create your staff account" onClose={onClose} footer={<Btn block label="Create account" loading={busy} onPress={() => void create()}/>}>
+    <Text style={type.small}>Use the email address your salon owner added for you. You choose your own password; nobody at the salon sees it.</Text>
+    <Field label="Your name" value={name} onChangeText={setName} maxLength={40} autoComplete="name"/>
+    <Field label="Email address" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email"/>
+    <Field label="Create password" value={pw} onChangeText={setPw} secureTextEntry autoComplete="new-password" hint="At least 8 characters."/>
+    <Field label="Confirm password" value={pw2} onChangeText={setPw2} secureTextEntry autoComplete="new-password" onSubmitEditing={() => void create()}/>
+  </Sheet>;
 }
