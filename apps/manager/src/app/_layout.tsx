@@ -20,11 +20,11 @@ function Loading() {
   return <View style={styles.center}><ActivityIndicator color={colors.action} accessibilityLabel="Loading Groomio Business"/></View>;
 }
 
-function Routes({ reduced }: { reduced: boolean }) {
+function Routes() {
   const { mode } = useBusiness();
   if (mode === 'loading') return <Loading/>;
   if (mode === 'unconfigured') return <View style={styles.center}><Text style={[type.body, { textAlign: 'center' }]}>Groomio Business is not connected to its database on this build. Add the Supabase URL and publishable key, then restart.</Text></View>;
-  return <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'fade', contentStyle: { backgroundColor: palette.bg } }}>
+  return <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: palette.bg } }}>
     <Stack.Protected guard={mode === 'signin'}><Stack.Screen name="sign-in"/></Stack.Protected>
     <Stack.Protected guard={mode === 'notstaff' || mode === 'error'}><Stack.Screen name="not-staff"/></Stack.Protected>
     <Stack.Protected guard={mode === 'inside'}><Stack.Screen name="index"/></Stack.Protected>
@@ -39,7 +39,7 @@ export default function RootLayout() {
   if (!interactive || (!loaded && !error)) return <Loading/>;
   return <SafeAreaProvider><MotionPreferenceProvider reduced={reduced}><ThemeProvider value={theme}><StatusBar style="dark"/>
     <SessionProvider><ToastProvider bottomOffset={24}><BusinessProvider>
-      <View style={styles.canvas}><View style={styles.app}><Routes reduced={reduced}/></View></View>
+      <View style={styles.canvas}><View style={styles.app}><Routes/></View></View>
     </BusinessProvider></ToastProvider></SessionProvider>
   </ThemeProvider></MotionPreferenceProvider></SafeAreaProvider>;
 }

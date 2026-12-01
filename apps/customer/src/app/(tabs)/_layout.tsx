@@ -2,7 +2,6 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
-import { useMotionPreference } from '@/components/RouteMotion';
 import { isActive } from '@/lib/groomio/types';
 import { useGroomio } from '@/providers/GroomioProvider';
 import { fonts, palette } from '@/theme';
@@ -44,8 +43,7 @@ function CustomerNav({ state, navigation }: BarProps) {
 }
 
 export default function TabLayout() {
-  const reduced = useMotionPreference();
-  return <Tabs tabBar={props => <CustomerNav {...(props as unknown as BarProps)}/>} screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'fade', transitionSpec: { animation: 'timing', config: { duration: 180 } } }}>
+  return <Tabs tabBar={props => <CustomerNav {...(props as unknown as BarProps)}/>} screenOptions={{ headerShown: false, animation: 'none' }}>
     {TABS.map(t => <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }}/>)}
   </Tabs>;
 }

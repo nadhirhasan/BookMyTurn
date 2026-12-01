@@ -1,7 +1,8 @@
 // Customer-app building blocks that mirror the approved prototype's markup and CSS classes.
 import { router, useIsFocused } from 'expo-router';
 import { useId, useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { RouteMotion } from '../RouteMotion';
 import { PressableMotion } from '../PressableMotion';
@@ -22,10 +23,14 @@ export const fmtTime = (iso: string | null | undefined) => iso ? new Date(iso).t
 export function Screen({ children, tabs = false, footer, testID }: { children: ReactNode; tabs?: boolean; footer?: ReactNode; testID?: string }) {
   // On web, inactive tabs and covered stack screens stay mounted; hide them from view and from screen readers.
   const focused = useIsFocused();
-  return <RouteMotion><View style={{ flex: 1, backgroundColor: palette.bg, display: Platform.OS === 'web' && !focused ? 'none' : 'flex' }}>
-    <ScrollView testID={testID} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: 18, paddingBottom: tabs ? 100 : footer ? 24 : 40, gap: 14 }}>{children}</ScrollView>
-    {footer}
-  </View></RouteMotion>;
+  const insets = useSafeAreaInsets();
+  // Content starts below the status bar and notch, and the screen shrinks above the keyboard on iOS
+  // (Android resizes the window itself), so focused fields and footers stay visible.
+  return <RouteMotion><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: palette.bg, display: Platform.OS === 'web' && !focused ? 'none' : 'flex' }}>
+    <ScrollView testID={testID} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18 + insets.top, paddingBottom: (tabs ? 28 : footer ? 24 : 40) + (tabs || footer ? 0 : insets.bottom), gap: 14 }}>{children}</ScrollView>
+    {footer && <View style={{ paddingBottom: insets.bottom }}>{footer}</View>}
+  </KeyboardAvoidingView></RouteMotion>;
 }
 
 /** Top row (`.ctop`): brand eyebrow, screen title, guest pill and notification bell. */

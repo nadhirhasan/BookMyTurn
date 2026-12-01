@@ -1,6 +1,6 @@
 // Business sign-in (prototype bizAuth, live mode). Staff accounts are added by the salon owner.
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, Card, Chip, Field, Gradient, Note, Sheet, useToast } from '@customer/components/kit';
 import { identifierError } from '@customer/lib/groomio/auth';
@@ -22,7 +22,7 @@ export default function SignIn() {
     setBusy(false);
     if (!r.ok) toast(r.error);
   };
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+  return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
     <Gradient from={palette.tealDark} to={palette.teal} radius={22} style={{ padding: 20, gap: 6 }}>
       <Text style={[type.eyebrow, { color: '#fff', opacity: 0.8 }]}>{brand.name} · Business app</Text>
       <Text accessibilityRole="header" style={type.hero}>Run your salon with {brand.name}</Text>
@@ -49,7 +49,7 @@ export default function SignIn() {
     <Note glyph="shield">Staff accounts are added by the salon owner. Create your own {brand.name} password with the email your owner added, then sign in here. {brand.name} never asks for your Gmail or other account passwords.</Note>
     <ForgotPassword step={forgot} setStep={setForgot} initial={id}/>
     {joining && <CreateAccount initial={id} onClose={() => setJoining(false)}/>}
-  </ScrollView>;
+  </ScrollView></KeyboardAvoidingView>;
 }
 
 function ForgotPassword({ step, setStep, initial }: { step: 'closed' | 'request' | 'code'; setStep: (s: 'closed' | 'request' | 'code') => void; initial: string }) {

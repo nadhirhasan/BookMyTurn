@@ -1,7 +1,9 @@
 // Business-app building blocks that mirror the approved prototype's markup and CSS classes
 // (.bhead, .otabs, .role, .stat, .qe, .code-tag, .sec-h, .pr, .nowserve).
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Animated } from 'react-native';
+import { useEnter } from '@customer/components/RouteMotion';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@customer/components/Icon';
 import { BrandMark, Btn, Card, Gradient, Pill, Sheet } from '@customer/components/kit';
@@ -19,11 +21,17 @@ export const statusTone = (s: Availability) => s === 'available' ? 'ok' : s === 
 /** The page: business header, role tabs and the active tab's content. */
 export function Page({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  return <ScrollView testID="biz-page" keyboardShouldPersistTaps="handled" stickyHeaderIndices={[1]} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 110, paddingHorizontal: 14 }}>
-    <BizHeader/>
-    <TabBar/>
-    <View style={{ gap: 14 }}>{children}</View>
-  </ScrollView>;
+  const { tab } = useBusiness();
+  // A tab change replays the prototype's entrance (fade in while rising 10px).
+  const { style } = useEnter(tab);
+  return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <ScrollView key={tab} testID="biz-page" keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} stickyHeaderIndices={[1]}
+      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, paddingHorizontal: 14 }}>
+      <BizHeader/>
+      <TabBar/>
+      <Animated.View style={[{ gap: 14 }, style]}>{children}</Animated.View>
+    </ScrollView>
+  </KeyboardAvoidingView>;
 }
 
 export function RolePill({ role, admin = false }: { role: Role; admin?: boolean }) {

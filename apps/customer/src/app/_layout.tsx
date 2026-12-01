@@ -20,12 +20,13 @@ function Loading({ label = 'Loading Groomio' }: { label?: string }) {
   return <View style={styles.loading}><ActivityIndicator color={colors.action} accessibilityLabel={label}/></View>;
 }
 
-function Routes({ reduced }: { reduced: boolean }) {
+// Screens swap in place and play the prototype's entrance (RouteMotion): no stack slide.
+function Routes() {
   const { mode } = useGroomio();
   if (mode === 'loading') return <Loading/>;
   if (mode === 'unconfigured') return <View style={styles.loading}><Text style={[type.body, { textAlign: 'center' }]}>Groomio is not connected to its database on this build. Add the Supabase URL and publishable key, then restart.</Text></View>;
   const inside = mode === 'guest' || mode === 'account';
-  return <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'slide_from_right', animationDuration: 280, gestureEnabled: true, contentStyle: { backgroundColor: palette.bg } }}>
+  return <Stack screenOptions={{ headerShown: false, animation: 'none', gestureEnabled: true, contentStyle: { backgroundColor: palette.bg } }}>
     <Stack.Protected guard={!inside}>
       <Stack.Screen name="welcome"/>
     </Stack.Protected>
@@ -52,7 +53,7 @@ export default function RootLayout() {
   if (error) return <View style={styles.loading}><Text>Could not load the app fonts. Please restart Groomio.</Text></View>;
   return <SafeAreaProvider><MotionPreferenceProvider reduced={reduced}><ThemeProvider value={theme}><StatusBar style="dark"/>
     <SessionProvider><ToastProvider><GroomioProvider>
-      <View style={styles.canvas}><View style={styles.app}><Routes reduced={reduced}/></View></View>
+      <View style={styles.canvas}><View style={styles.app}><Routes/></View></View>
     </GroomioProvider></ToastProvider></SessionProvider>
   </ThemeProvider></MotionPreferenceProvider></SafeAreaProvider>;
 }
