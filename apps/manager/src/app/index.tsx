@@ -1,30 +1,21 @@
-import { Redirect } from 'expo-router';
+// The Business app: business header, role tabs and the active tab (prototype businessApp).
 import { Text } from 'react-native';
-import { Auth } from '@/components/Auth';
-import { useManager } from '@/providers/ManagerProvider';
-import { Screen, Button } from '@/components/UI';
-import { useSession } from '@/providers/SessionProvider';
-import { useBarber } from '@/providers/BarberProvider';
-import { LoadingState } from '../../../customer/src/components/LoadingState';
+import { Note } from '@customer/components/kit';
+import { Page } from '@/components/biz';
+import { MyQueueTab, ServeTab } from '@/components/tabs/barber';
+import { AssistTab, QueueTab, TeamTab } from '@/components/tabs/front-desk';
+import { BranchesTab, DashboardTab, ServicesTab, StaffTab } from '@/components/tabs/owner';
+import { useBusiness } from '@/providers/BusinessProvider';
 import { type } from '@/theme';
-import {auth} from '@/lib/api';
-export default function Index() {
-  const session = useSession();
-  const { data, loading, error, refresh, contexts } = useBarber();
-  const manager = useManager();
-  if (session.status === 'loading')
-    return <Screen title="Groomio Business"><LoadingState label="Restoring your session…"/></Screen>;
-  if (session.status !== 'authenticated')
-    return <Auth />;
-  if(manager.loading&&!manager.error)return <Screen title="Your account"><LoadingState label="Opening your workspace…" detail="Loading your salons and team access."/></Screen>;
-  if (manager.error)
-    return <Screen title="Your account"><Text style={type.body}>{manager.error ?? 'Loading your salons…'}</Text><Button label="Retry" onPress={() => { void manager.refresh(); }}/><Button label="Sign out" secondary onPress={()=>{void auth.signOut();}}/></Screen>;
-  if (manager.data?.salons.length || (!loading && !contexts.length && !error))
-    return <Redirect href="/manage"/>;
-  if (data)
-    return <Redirect href="/queue"/>;
-  if(loading&&!error)return <Screen title="Your salon"><LoadingState label="Opening your chair…" detail="Loading your queue and appointments."/></Screen>;
-  if (error)
-    return <Screen title="Your salon"><Button label="Retry" onPress={() => { void refresh(); }}/><Button label="Sign out" secondary onPress={()=>{void auth.signOut();}}/></Screen>;
-  return <Redirect href="/manage"/>;
+
+export default function BusinessHome() {
+  const { me, tab, board } = useBusiness();
+  if (!me) return null;
+  const pending = me.role === 'owner' ? (board?.branches ?? []).filter(b => b.status !== 'active') : [];
+  const Body = { dash: DashboardTab, queue: QueueTab, team: TeamTab, assist: AssistTab, my: MyQueueTab, serve: ServeTab, branches: BranchesTab, staff: StaffTab, services: ServicesTab }[tab];
+  return <Page>
+    {me.business.status === 'pending' && <Note glyph="alert">Your salon is waiting for Groomio approval. Customers cannot see it yet.</Note>}
+    {pending.length > 0 && <Note glyph="alert"><Text style={[type.small, { fontWeight: '700' }]}>Waiting for platform approval:</Text> {pending.map(b => b.salon).join(', ')}. Customers cannot see {pending.length > 1 ? 'these salons' : 'this salon'} yet.</Note>}
+    <Body/>
+  </Page>;
 }

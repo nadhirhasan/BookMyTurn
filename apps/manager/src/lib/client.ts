@@ -3,8 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import { parseSupabaseConfiguration } from '@core/config';
-import type { Database } from './database';
-let client: SupabaseClient<Database> | null = null;
+let client: SupabaseClient | null = null;
 // Called after mount, never during static rendering. Only public configuration
 // goes into the app; administrative keys must never be added here.
 export function getSupabaseClient() {
@@ -12,7 +11,7 @@ export function getSupabaseClient() {
   if (!result.configuration)
     return { client: null, error: result.error };
   if (!client) {
-    client = createClient<Database>(result.configuration.url, result.configuration.publishableKey, {
+    client = createClient(result.configuration.url, result.configuration.publishableKey, {
       auth: {
         ...(Platform.OS !== 'web' ? { storage: AsyncStorage } : {}),
         storageKey: `bookmyturn.barber.auth.${new URL(result.configuration.url).host}`,

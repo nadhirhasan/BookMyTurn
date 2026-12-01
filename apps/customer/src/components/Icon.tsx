@@ -31,6 +31,15 @@ const P = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
   alert: 'M12 4l10 17H2zM12 10v5M12 18v.01',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  building: 'M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2',
+  coffee: 'M4 8h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM16 9h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2',
+  send: 'M22 2L11 13M22 2l-7 20-4-9-9-4z',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  swap: 'M4 8h14l-3-3M20 16H6l3 3',
+  login: 'M9 4H5v16h4M14 8l4 4-4 4M18 12H8',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M20 16v2',
 } as const;
 export type IconName = keyof typeof P;

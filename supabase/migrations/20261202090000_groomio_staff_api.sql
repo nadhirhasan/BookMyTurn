@@ -116,7 +116,10 @@ language sql stable security definer set search_path = '' as $$
     'opensAt', to_char(b.opens_at, 'HH24:MI'), 'closesAt', to_char(b.closes_at, 'HH24:MI'),
     'window', b.arrival_window_minutes, 'latePolicy', b.late_policy,
     'verifyLockedMinutes', case when b.verify_locked_until > now()
-      then ceil(extract(epoch from b.verify_locked_until - now()) / 60)::integer else 0 end);
+      then ceil(extract(epoch from b.verify_locked_until - now()) / 60)::integer else 0 end,
+    'services', coalesce((select jsonb_agg(jsonb_build_object('id', v.id, 'name', v.name, 'price', bs.starting_price) order by v.sort, v.name)
+      from groomio_private.branch_services bs join groomio_private.services v on v.id = bs.service_id
+      where bs.branch_id = b.id and bs.enabled and v.active), '[]'::jsonb));
 $$;
 
 create or replace function groomio_private.staff_member_json(t groomio_private.staff) returns jsonb

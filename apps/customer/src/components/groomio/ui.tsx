@@ -1,16 +1,18 @@
 // Customer-app building blocks that mirror the approved prototype's markup and CSS classes.
 import { router, useIsFocused } from 'expo-router';
-import { useId, useRef, useState, type ReactNode } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useId, useState, type ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { RouteMotion } from '../RouteMotion';
 import { PressableMotion } from '../PressableMotion';
 import { Icon } from '../Icon';
 import { Btn, Chip, ChipRow, Gradient, Pill, Sheet } from '../kit';
-import { mediaUrl } from '@/lib/groomio/api';
+import { Gallery, StylePhoto } from './media';
 import type { Hairstyle, StyleRef } from '@/lib/groomio/types';
 import { useGroomio } from '@/providers/GroomioProvider';
 import { brand, colors, fonts, palette, shadows, type } from '@/theme';
+
+export { Gallery, StylePhoto };
 
 export const LKR = (n: number | null | undefined) => `LKR ${Math.round(Number(n ?? 0)).toLocaleString('en-US')}`;
 export const STARTING_NOTE = 'Prices shown are starting prices, not fixed prices. The final price may vary depending on your selected style and service requirements. Your barber will confirm the final price before starting the service.';
@@ -86,45 +88,6 @@ export function SalonArt({ hue, v = 0, style }: { hue: number; v?: number; style
         <Rect x="40" y="110" width="160" height="14" rx="7" fill={`${w}0.8)`}/><Rect x="60" y="124" width="8" height="34" fill={`${w}0.6)`}/><Rect x="172" y="124" width="8" height="34" fill={`${w}0.6)`}/>
       </>}
     </Svg>
-  </View>;
-}
-
-/** Hairstyle photo tile (`.ph`): 4:5 by default, a placeholder until photos exist. */
-export function StylePhoto({ style, shape = 'portrait', size, label }: { style: Pick<Hairstyle, 'name' | 'thumb'> & { images?: Hairstyle['images'] } | StyleRef | null | undefined; shape?: 'portrait' | 'square'; size?: number; label?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const box: StyleProp<ViewStyle> = [s.ph, size ? { width: size, height: size } : { width: '100%', aspectRatio: shape === 'square' ? 1 : 4 / 5 }, size && size <= 30 ? { borderRadius: 8 } : null];
-  if (!style) return <View style={box}><View style={s.phMiss}><Icon name="scissors" size="lg" color={palette.steel}/><Text style={s.phMissB}>No style selected</Text></View></View>;
-  const uri = mediaUrl('hairstyles', style.thumb ?? ('images' in style ? style.images?.[0]?.path : null));
-  return <View style={box}>
-    {(!uri || failed) && (size ?? 99) > 30 && <View style={s.phMiss}><Icon name="image" size="lg" color={palette.steel}/><Text style={s.phMissB}>Photos coming soon</Text>{label !== false && <Text style={s.phMissS} numberOfLines={2}>{style.name}</Text>}</View>}
-    {uri && !failed && <Image source={{ uri }} onError={() => setFailed(true)} accessibilityLabel={`${style.name}, front view`} resizeMode="cover" style={StyleSheet.absoluteFill}/>}
-  </View>;
-}
-
-/** Swipeable angle gallery with labelled thumbnails (`.gal`). */
-export function Gallery({ style }: { style: Hairstyle }) {
-  const { width } = useWindowDimensions();
-  const slide = Math.min(width, 480) - 32;
-  const [index, setIndex] = useState(0);
-  const ref = useRef<ScrollView>(null);
-  if (!style.images.length) return <StylePhoto style={style}/>;
-  const go = (i: number) => { setIndex(i); ref.current?.scrollTo({ x: i * slide, animated: true }); };
-  return <View style={{ gap: 8 }}>
-    <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} accessibilityLabel={`${style.name} photographs. Swipe to change angle.`}
-      onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / slide))} onScroll={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / slide))} scrollEventThrottle={64}
-      style={{ borderRadius: 18, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, width: slide }}>
-      {style.images.map(im => <View key={im.label} style={{ width: slide - 2, aspectRatio: 4 / 5, maxHeight: 520, backgroundColor: palette.white }}>
-        <Image source={{ uri: mediaUrl('hairstyles', im.path) ?? undefined }} accessibilityLabel={`${style.name}, ${im.label} view`} resizeMode="cover" style={{ width: '100%', height: '100%' }}/>
-      </View>)}
-    </ScrollView>
-    <Text style={{ textAlign: 'center', fontFamily: fonts.bold, fontSize: 12, color: palette.steel }}>{style.images[index]?.label} view · {index + 1} of {style.images.length}</Text>
-    {style.images.length > 1 && <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-      {style.images.map((im, i) => <Pressable key={im.label} accessibilityRole="button" accessibilityLabel={`Show ${im.label} view`} accessibilityState={{ selected: i === index }} onPress={() => go(i)}
-        style={[s.galth, i === index && { borderColor: palette.teal, backgroundColor: palette.tealLight }]}>
-        <Image source={{ uri: mediaUrl('hairstyles', im.path) ?? undefined }} resizeMode="cover" style={{ width: '100%', height: 64, borderRadius: 8, backgroundColor: palette.white }}/>
-        <Text style={{ fontFamily: fonts.extrabold, fontSize: 10.5, color: i === index ? palette.tealDark : palette.steel }}>{im.label}</Text>
-      </Pressable>)}
-    </View>}
   </View>;
 }
 

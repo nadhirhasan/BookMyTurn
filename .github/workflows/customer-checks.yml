@@ -44,8 +44,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: barber-browser-test-results
-          path: .artifacts/barber-e2e
+          name: business-browser-test-results
+          path: .artifacts/business-e2e
 
   database:
     runs-on: ubuntu-latest
