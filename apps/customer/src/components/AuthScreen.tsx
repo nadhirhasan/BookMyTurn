@@ -57,14 +57,14 @@ export default function AuthScreen({ mode }: {
     return <Redirect href={returnTo as Href}/>;
   const unavailable = session.status === 'unconfigured';
   return <SafeAreaView edges={['top', 'bottom']} style={s.screen}>
-  <Header title="BookMyTurn"/>
+  <Header title="Groomio"/>
   <KeyboardAvoidingView style={s.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
     <BrandBanner subtitle="Your favourite salons, visits and haircut ideas in one place."/>
     <View style={s.intro}>
      <Text style={s.eyebrow}>YOUR ACCOUNT</Text>
      <Text accessibilityRole="header" style={s.title}>{signup ? 'Create your account' : 'Welcome back'}</Text>
-     <Text style={[type.body, s.muted]}>{signup ? 'Start with your email and a password.' : 'Sign in to your BookMyTurn account.'}</Text>
+     <Text style={[type.body, s.muted]}>{signup ? 'Start with your email and a password.' : 'Sign in to your Groomio account.'}</Text>
     </View>
     <View style={s.form}>
      <View style={s.field}>
@@ -91,7 +91,7 @@ export default function AuthScreen({ mode }: {
      {session.status === 'loading' && <ActivityIndicator color={colors.action} accessibilityLabel="Restoring your session"/>}
     </View>
     <View style={s.switchRow}>
-     <Text style={type.body}>{signup ? 'Already have an account?' : 'New to BookMyTurn?'}</Text>
+     <Text style={type.body}>{signup ? 'Already have an account?' : 'New to Groomio?'}</Text>
      <Pressable accessibilityRole="link" disabled={busy} onPress={() => router.replace({ pathname: signup ? '/sign-in' : '/sign-up', params: { returnTo } })} style={s.link}>
       <Text style={s.linkText}>{signup ? 'Sign in' : 'Create an account'}</Text>
      </Pressable>

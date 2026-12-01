@@ -1,2 +1,2 @@
-// One Cream & Teal theme for Customer, Manager and Barber.
-export { colors, fonts, layout, motion, shadows, type } from '../../customer/src/theme';
+// One Groomio theme for the Customer and Business apps.
+export { brand, colors, fonts, layout, motion, palette, shadows, type } from '../../customer/src/theme';

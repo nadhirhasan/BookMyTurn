@@ -13,7 +13,7 @@ export default function Index() {
   const { data, loading, error, refresh, contexts } = useBarber();
   const manager = useManager();
   if (session.status === 'loading')
-    return <Screen title="BookMyTurn Manager"><LoadingState label="Restoring your session…"/></Screen>;
+    return <Screen title="Groomio Business"><LoadingState label="Restoring your session…"/></Screen>;
   if (session.status !== 'authenticated')
     return <Auth />;
   if(manager.loading&&!manager.error)return <Screen title="Your account"><LoadingState label="Opening your workspace…" detail="Loading your salons and team access."/></Screen>;
