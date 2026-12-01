@@ -1,5 +1,8 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-// This route also works in the exported web app: put its hosted URL on a salon QR.
-export default function QrLanding() { const { slug } = useLocalSearchParams<{
-  slug: string;
-}>(); return <Redirect href={{ pathname: '/salon/[id]/join', params: { id: slug, source: 'qr' } }}/>; }
+
+// Printed branch QR codes link here. They open the salon page only; joining and arrival
+// verification follow the normal rules.
+export default function SalonQr() {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  return <Redirect href={{ pathname: '/salon/[slug]', params: { slug: String(slug ?? '') } }}/>;
+}

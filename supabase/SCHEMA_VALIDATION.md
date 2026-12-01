@@ -1,3 +1,5 @@
+> Superseded: this records the BookMyTurn v1 schema. The Groomio v2 schema is described in [README.md](README.md).
+
 # Complete schema validation
 
 Feature branch: feat/full-database-schema, based on the validated profile

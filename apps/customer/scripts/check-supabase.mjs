@@ -1,3 +1,6 @@
+// Read-only probe of the configured Groomio Supabase project, using only the publishable key.
+// It reads public salon and hairstyle listings and confirms private data stays unreachable.
+// It never prints the project URL, keys or any record.
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -5,77 +8,51 @@ import { parseSupabaseConfiguration } from '../src/lib/supabase/config.ts';
 
 const rootEnvironment = fileURLToPath(new URL('../../../.env', import.meta.url));
 if (existsSync(rootEnvironment)) loadEnvFile(rootEnvironment);
-const result = parseSupabaseConfiguration(
-  process.env.EXPO_PUBLIC_SUPABASE_URL,
-  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-);
+const result = parseSupabaseConfiguration(process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+class Check extends Error {}
+const fail = message => { throw new Check(message); };
 
 if (!result.configuration) {
   console.error(result.error);
   process.exitCode = 1;
 } else {
+  const { url, publishableKey } = result.configuration;
+  const get = (path, headers = {}) => fetch(`${url}${path}`, { headers: { apikey: publishableKey, ...headers }, signal: AbortSignal.timeout(15000) });
+  const rpc = (name, body = {}) => fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: 'POST', headers: { apikey: publishableKey, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
+  });
   try {
-    const { url, publishableKey } = result.configuration;
-    const settings = await fetch(`${url}/auth/v1/settings`, {
-      headers: { apikey: publishableKey }, signal: AbortSignal.timeout(15000),
-    });
-    if (!settings.ok) throw new Error('The Auth API rejected the configured project URL or publishable key.');
+    const settings = await get('/auth/v1/settings');
+    if (!settings.ok) fail('The Auth API rejected the configured project URL or publishable key.');
     const auth = await settings.json();
     console.log('PASS: Supabase Auth API reachable with the publishable key.');
     console.log(`Email provider: ${auth.external?.email ? 'enabled' : 'disabled'}. Email confirmation: ${auth.mailer_autoconfirm ? 'disabled' : 'enabled'}.`);
 
-    // This intentionally runs without a user JWT and requests zero records.
-    const profile = await fetch(`${url}/rest/v1/customer_profiles?select=id&limit=0`, {
-      headers: { apikey: publishableKey }, signal: AbortSignal.timeout(15000),
-    });
-    const body = await profile.json();
-    if ((profile.status === 401 || profile.status === 403) && body.code === '42501') {
-      console.log('PASS: Unauthenticated profile access denied by database privileges.');
-    } else if (profile.status === 404 && body.code === 'PGRST205') {
-      throw new Error('Profile migration is not applied (or schema cache is not refreshed). Apply 20261030015043_customer_profiles.sql, then rerun this check.');
-    } else {
-      throw new Error('Profile access did not match the expected private-table policy. Review the migration and database permission tests.');
-    }
+    const salons = await rpc('groomio_salons');
+    if (salons.status === 404) fail('The Groomio v2 API is not installed. Apply the supabase/migrations files, then rerun this check.');
+    const list = await salons.json();
+    if (!salons.ok || !Array.isArray(list)) fail('The public salon listing could not be read.');
+    if (JSON.stringify(list).match(/"(code|key|customer_name|access_key_hash)"/)) fail('The public salon listing contains private fields.');
+    console.log(`PASS: Anonymous discovery lists ${list.length} active salons without private fields.`);
 
-    const catalog = await fetch(`${url}/rest/v1/salons?select=slug&order=slug`, {
-      headers: { apikey: publishableKey }, signal: AbortSignal.timeout(15000),
-    });
-    const catalogBody = await catalog.json();
-    if (!catalog.ok || !Array.isArray(catalogBody) || catalogBody.some(s => typeof s.slug !== 'string') || new Set(catalogBody.map(s => s.slug)).size !== catalogBody.length) {
-      throw new Error('Published salon catalogue could not be read. Check database access.');
-    }
-    console.log(`PASS: Anonymous discovery reads ${catalogBody.length} published salons (an empty catalogue is valid).`);
+    const styles = await rpc('groomio_hairstyles');
+    const catalogue = await styles.json();
+    if (!styles.ok || !Array.isArray(catalogue?.styles)) fail('The hairstyle catalogue could not be read.');
+    console.log(`PASS: Hairstyle catalogue lists ${catalogue.styles.length} styles in ${catalogue.categories.length} categories.`);
 
-    const queue = await fetch(`${url}/rest/v1/queue_entries?select=id&limit=0`, {
-      headers: { apikey: publishableKey }, signal: AbortSignal.timeout(15000),
-    });
-    const queueBody = await queue.json();
-    if (![401, 403].includes(queue.status) || queueBody.code !== '42501') {
-      throw new Error('Anonymous queue access was not denied as expected. Review the complete schema grants.');
-    }
-    console.log('PASS: Anonymous discovery cannot read private queue records.');
+    const ticket = await rpc('groomio_customer', { p_action: 'ticket', p_data: { id: '00000000-0000-4000-8000-000000000000', key: 'AAAAAA' } });
+    const ticketBody = await ticket.json();
+    if (ticket.ok || ticketBody.message !== 'not_found') fail('A queue entry lookup without its private key was not refused.');
+    console.log('PASS: Queue entries cannot be opened without their private key.');
 
-    const privateSchema = await fetch(`${url}/rest/v1/salon_memberships?select=id&limit=0`, {
-      headers: { apikey: publishableKey, 'Accept-Profile': 'bookmyturn_private' },
-      signal: AbortSignal.timeout(15000),
-    });
-    const privateBody = await privateSchema.json();
-    if (privateSchema.status !== 406 || privateBody.code !== 'PGRST106') {
-      throw new Error('Private administrative schema is not outside the Data API as expected. Review exposed schema settings.');
-    }
-    console.log('PASS: Private administrative schema is outside the Data API.');
+    const hidden = await get('/rest/v1/queue_entries?select=id&limit=0', { 'Accept-Profile': 'groomio_private' });
+    const hiddenBody = await hidden.json();
+    if (hidden.status !== 406 || hiddenBody.code !== 'PGRST106') fail('The private schema is reachable through the Data API. Review exposed schema settings.');
+    console.log('PASS: The private schema is outside the Data API.');
   } catch (error) {
-    // Print only our own messages; fetch/network errors may contain a project URL.
-    const safeMessages = [
-      'The Auth API rejected the configured project URL or publishable key.',
-      'Profile migration is not applied (or schema cache is not refreshed). Apply 20261030015043_customer_profiles.sql, then rerun this check.',
-      'Profile access did not match the expected private-table policy. Review the migration and database permission tests.',
-      'Published salon catalogue could not be read. Check database access.',
-      'Anonymous queue access was not denied as expected. Review the complete schema grants.',
-      'Private administrative schema is not outside the Data API as expected. Review exposed schema settings.',
-    ];
-    console.error(error instanceof Error && safeMessages.includes(error.message)
-      ? error.message : 'Supabase check could not complete. Check your network and project availability, then try again.');
+    // Print only our own messages; network errors may contain the project URL.
+    console.error(error instanceof Check ? error.message : 'Supabase check could not complete. Check your network and project availability, then try again.');
     process.exitCode = 1;
   }
 }

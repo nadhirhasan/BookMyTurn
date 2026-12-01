@@ -1,7 +1,7 @@
 import {test,expect,type Page,type WebSocketRoute} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 import {fixture,login,seed} from './management-fixture';
-import {mockDatabase,signInFixture,salonId,serviceId,barberId,queueId,appointmentId} from '../../customer/e2e/fixtures';
+import {mockDatabase,signInFixture,salonId,serviceId,barberId,queueId,appointmentId} from './v1-customer-fixtures';
 import type {LiveQueue,StaffAlert} from '../src/lib/management';
 async function realtime(page:Page){let socket:WebSocketRoute|undefined,topic='',join:string|null=null;await page.routeWebSocket('wss://example.supabase.co/realtime/v1/websocket**',ws=>{socket=ws;ws.onMessage(raw=>{const [j,ref,t,event,payload]=JSON.parse(raw.toString());if(event==='phx_join'){expect(payload.config.private).toBe(true);topic=t;join=j;}ws.send(JSON.stringify([j,ref,t,'phx_reply',{status:'ok',response:{postgres_changes:[]}}]));});});return()=>{socket?.send(JSON.stringify([join,null,topic,'broadcast',{event:'changed',payload:{},type:'broadcast'}]));};}
 function alert(salon:string,id:string,kind:'queue'|'appointment',title:string):StaffAlert{return {id:randomUUID(),salon_id:salon,salon_name:'Royal Saloon',barber_id:null,entity_kind:kind,entity_id:id,title,body:'A new salon update is ready to review.',created_at:new Date().toISOString(),read_at:null};}

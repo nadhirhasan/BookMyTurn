@@ -1,22 +1,50 @@
-import { useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays } from 'lucide-react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Screen, Chip, Action, Notice } from '@/components/UI';
-import { DataStatus, PrivateGate, useRefreshOnFocus } from '@/components/CustomerUI';
-import { EmptyState } from '@/components/Experience';
-import { AppointmentCard, QueueCard } from '@/components/VisitCards';
-import { useCustomer } from '@/providers/CustomerProvider';
-import { activeQueue, activeAppointment } from '@/lib/customer-types';
-import { useSession } from '@/providers/SessionProvider';
-import { type, colors } from '@/theme';
+import { Btn, Card, Note, Skeleton, useToast } from '@/components/kit';
+import { CTop, LKR, ReviewSheet, Screen, Stars, StyleChip, s } from '@/components/groomio/ui';
+import { api } from '@/lib/groomio/api';
+import type { Visit } from '@/lib/groomio/types';
+import { useGroomio } from '@/providers/GroomioProvider';
+import { fonts, palette, type } from '@/theme';
+
 export default function Visits() {
- const {created}=useLocalSearchParams<{created?:string}>();
- const {visits,qrQueues}=useCustomer();useRefreshOnFocus();const [past,setPast]=useState(false);
- const session=useSession(),uid=session.status==='authenticated'?session.session?.user.id??null:null;
- const [feedback,setFeedback]=useState<{uid:string|null}|null>(null);
- const cancelled=()=>setFeedback({uid});
- const queues=[...visits.queues,...qrQueues.filter(q=>!visits.queues.some(v=>v.id===q.id))].filter(q=>activeQueue(q)!==past);
- const appointments=visits.appointments.filter(a=>activeAppointment(a)!==past);
- return <Screen title="My visits" tab><Text accessibilityRole="header" style={type.title}>Good things,{'\n'}<Text style={{color:colors.action}}>coming up.</Text></Text><View style={{flexDirection:'row',gap:8}}><Chip label="Upcoming" selected={!past} onPress={()=>{setPast(false);setFeedback(null);}}/><Chip label="Past visits" selected={past} onPress={()=>{setPast(true);setFeedback(null);}}/></View><DataStatus/>{feedback&&feedback.uid===uid&&!past&&<View accessibilityLiveRegion="polite" style={{padding:16,borderRadius:16,backgroundColor:colors.brandSoft,gap:5}}><Text style={type.label}>Cancelled</Text><Text style={type.caption}>Your visit was cancelled. You can find it in Past visits.</Text></View>}{created&&visits.appointments.some(a=>a.id===created&&a.status==='pending')&&<Notice>Appointment request sent. Your time is held while the salon reviews it.</Notice>}{queues.map(q=><QueueCard key={q.id} entry={q} onCancelled={cancelled} qr={qrQueues.some(v=>v.id===q.id)}/>)}<PrivateGate>{appointments.map(a=><AppointmentCard key={a.id} entry={a} onCancelled={cancelled}/>)}{!queues.length&&!appointments.length&&<EmptyState icon={CalendarDays} title={past?'Your story starts here.':'Nothing planned yet.'} description="Find a salon, join a queue or request a time that suits you."><Action label="Explore salons" onPress={()=>router.navigate('/salons')}/></EmptyState>}<View style={{flexDirection:'row',gap:10}}><View style={{flex:1}}><Action label="My queue" secondary onPress={()=>router.navigate('/queue')}/></View><View style={{flex:1}}><Action label="Appointments" secondary onPress={()=>router.navigate('/appointments')}/></View></View></PrivateGate></Screen>;
+  const { tickets, isGuest } = useGroomio();
+  const toast = useToast();
+  const [visits, setVisits] = useState<Visit[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [rate, setRate] = useState<Visit | null>(null);
+  const load = useCallback(() => { api.visits(tickets).then(v => { setVisits(v); setError(null); }, e => setError((e as Error).message)); }, [tickets]);
+  useFocusEffect(load);
+
+  const price = (label: string, v: number | null) => <View style={{ flex: 1, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 }}>
+    <Text style={{ fontFamily: fonts.extrabold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: palette.steel }}>{label}</Text>
+    <Text style={{ fontFamily: fonts.headBold, fontSize: 18, lineHeight: 24, color: palette.okInk, marginTop: 2 }}>{LKR(v)}</Text>
+  </View>;
+
+  return <Screen tabs testID="visits">
+    <CTop title="Visit history"/>
+    {isGuest && <Note glyph="user">Guests only see visits from this device. Create an account to keep a long-term visit history.</Note>}
+    {error ? <Card style={{ alignItems: 'center', gap: 10 }}><Text style={type.body}>{error}</Text><Btn label="Try again" variant="soft" onPress={load}/></Card>
+      : !visits ? <Skeleton height={160} radius={18}/>
+      : !visits.length ? <Card><Text style={[type.body, { color: palette.text2, textAlign: 'center' }]}>No completed visits yet. Join a queue to get started.</Text></Card>
+      : visits.map(v => <Card key={v.id} style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <View style={{ flex: 1 }}><Text style={type.label}>{v.service}</Text>
+            <Text style={type.caption}>{v.salon} · {new Date(v.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</Text></View>
+          <Text style={s.codeTag}>{v.token}</Text>
+        </View>
+        {v.hairstyle && <StyleChip style={v.hairstyle}/>}
+        <View style={{ flexDirection: 'row', gap: 8 }}>{price('Final price', v.agreed)}{price('Amount paid', v.collected ?? v.agreed)}</View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          {v.review ? <Stars rating={v.review.rating}/> : <Btn label="Rate this visit" size="sm" onPress={() => setRate(v)}/>}
+          <Text style={type.caption}>Barber: {v.barber}</Text>
+        </View>
+      </Card>)}
+    <ReviewSheet visible={!!rate} subtitle={rate ? `${rate.salon} · ${rate.service}` : ''} onClose={() => setRate(null)} onSubmit={async (rating, comment) => {
+      const t = tickets.find(x => x.id === rate?.id) ?? { id: rate!.id, key: '', token: rate!.token };
+      try { await api.review(t, rating, comment); setRate(null); toast('Thanks for your review!', 'good'); load(); return true; }
+      catch (e) { toast((e as Error).message); return false; }
+    }}/>
+  </Screen>;
 }
