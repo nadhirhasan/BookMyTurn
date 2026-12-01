@@ -1,5 +1,5 @@
 // Uploads supabase/seed/hairstyles/images/* to the public "hairstyles" Storage bucket.
-// Needs the project URL and service-role key in the environment (never commit the key):
+// Needs the project URL and the secret key (formerly "service-role key") in the environment (never commit the key):
 //   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node supabase/seed/upload-hairstyles.mjs
 // Re-running is safe: existing files are overwritten.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -20,15 +20,29 @@ const queue = [...files];
 async function worker() {
   for (let f = queue.shift(); f; f = queue.shift()) {
     const type = f.endsWith('.png') ? 'image/png' : f.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
-    const res = await fetch(`${url}/storage/v1/object/hairstyles/${encodeURIComponent(f)}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${key}`, apikey: key, 'content-type': type, 'x-upsert': 'true', 'cache-control': 'max-age=604800' },
-      body: readFileSync(join(dir, f)),
-    });
-    if (res.ok) done += 1;
+    const body = readFileSync(join(dir, f));
+    let error = '';
+    // Retry network errors and server errors; a 4xx answer will not change on retry.
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        const res = await fetch(`${url}/storage/v1/object/hairstyles/${encodeURIComponent(f)}`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${key}`, apikey: key, 'content-type': type, 'x-upsert': 'true', 'cache-control': 'max-age=604800' },
+          body,
+          signal: AbortSignal.timeout(30000),
+        });
+        if (res.ok) { error = ''; break; }
+        error = `${res.status} ${(await res.text()).slice(0, 120)}`;
+        if (res.status < 500) break;
+      } catch (cause) {
+        error = cause?.cause?.code ?? cause?.name ?? 'network error';
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
+    if (!error) done += 1;
     else {
       failed += 1;
-      console.error(`${f}: ${res.status} ${(await res.text()).slice(0, 120)}`);
+      console.error(`${f}: ${error}`);
     }
   }
 }

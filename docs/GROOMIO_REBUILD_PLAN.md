@@ -46,7 +46,7 @@ provider is configured ([Final.md §21, §36](Final.md)).
 - [x] Browser tests rewritten for v2 (23 tests in Edge).
 - [x] Applied to the hosted development project with both seeds (1 December 2026).
   `npm run check:supabase` passes.
-- [ ] Upload hairstyle images (owner runs `upload-hairstyles.mjs` with the service-role key).
+- [x] Hairstyle images uploaded (380 files: angle images and thumbnails).
 - [ ] Paste the reset-code email template into the dashboard.
 
 Not in the prototype, kept by decision: appointments (request, list, cancel) and QR scanning.
