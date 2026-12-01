@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "BookMyTurn",
+    "name": "Groomio",
     "slug": "bookmyturn-customer",
     "scheme": "bookmyturn",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#FCF6ED",
+    "backgroundColor": "#F7FAFA",
     "plugins": [
       "expo-router",
       "expo-status-bar",
@@ -15,7 +15,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Scan the BookMyTurn QR at your salon.",
+          "cameraPermission": "Scan the Groomio QR code at your salon.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
@@ -24,8 +24,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose haircut photos to save and share with your barber.",
-          "cameraPermission": "Scan the BookMyTurn QR at your salon.",
+          "photosPermission": "Choose a reference photo to show your barber.",
+          "cameraPermission": "Scan the Groomio QR code at your salon.",
           "microphonePermission": false
         }
       ]
@@ -36,8 +36,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#087F80",
-        "foregroundImage": "./assets/icon.png"
+        "backgroundColor": "#02868E",
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "package": "com.bookmyturn.customer"
     },
@@ -45,7 +45,7 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "BookMyTurn"
+      "name": "Groomio"
     }
   }
 }

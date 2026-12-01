@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "BookMyTurn Manager",
+    "name": "Groomio Business",
     "slug": "bookmyturn-barber",
     "scheme": "bookmyturn-barber",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "../customer/assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#FCF6ED",
+    "backgroundColor": "#F7FAFA",
     "plugins": [
       "expo-router",
       "expo-status-bar",
@@ -36,8 +36,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#087F80",
-        "foregroundImage": "../customer/assets/icon.png"
+        "backgroundColor": "#02868E",
+        "foregroundImage": "../customer/assets/adaptive-icon.png"
       },
       "package": "com.bookmyturn.barber"
     },
@@ -45,7 +45,7 @@
       "favicon": "../customer/assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "BookMyTurn Manager"
+      "name": "Groomio Business"
     }
   }
 }

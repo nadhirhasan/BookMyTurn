@@ -1,0 +1,2446 @@
+{
+ "categories": [
+  {
+   "id": "01_Short_Haircuts",
+   "name": "Short Haircuts",
+   "sort": 1
+  },
+  {
+   "id": "02_Medium_Hairstyles",
+   "name": "Medium Hairstyles",
+   "sort": 2
+  },
+  {
+   "id": "03_Long_Hairstyles",
+   "name": "Long Hairstyles",
+   "sort": 3
+  },
+  {
+   "id": "04_Taper_and_Fade",
+   "name": "Taper and Fade",
+   "sort": 4
+  },
+  {
+   "id": "05_Classic_and_Volume",
+   "name": "Classic and Volume",
+   "sort": 5
+  },
+  {
+   "id": "06_Trending_and_Creative",
+   "name": "Trending and Creative",
+   "sort": 6
+  },
+  {
+   "id": "07_Kids_Short",
+   "name": "Kids Short",
+   "sort": 7
+  },
+  {
+   "id": "08_Kids_Long",
+   "name": "Kids Long",
+   "sort": 8
+  },
+  {
+   "id": "09_Beard_Styles",
+   "name": "Beard Styles",
+   "sort": 9
+  }
+ ],
+ "styles": [
+  {
+   "id": "short-hair-buzz-cut",
+   "category": "01_Short_Haircuts",
+   "name": "Buzz Cut",
+   "description": "",
+   "sort": 1,
+   "thumb": "short-hair-buzz-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-buzz-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-buzz-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-buzz-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-crew-cut",
+   "category": "01_Short_Haircuts",
+   "name": "Crew Cut",
+   "description": "",
+   "sort": 2,
+   "thumb": "short-hair-crew-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-crew-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-crew-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-crew-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-french-crop",
+   "category": "01_Short_Haircuts",
+   "name": "French Crop",
+   "description": "",
+   "sort": 3,
+   "thumb": "short-hair-french-crop-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-french-crop-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-french-crop-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-french-crop-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-textured-crop",
+   "category": "01_Short_Haircuts",
+   "name": "Textured Crop",
+   "description": "",
+   "sort": 4,
+   "thumb": "short-hair-textured-crop-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-textured-crop-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-textured-crop-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-textured-crop-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-caesar-cut",
+   "category": "01_Short_Haircuts",
+   "name": "Caesar Cut",
+   "description": "",
+   "sort": 5,
+   "thumb": "short-hair-caesar-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-caesar-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-caesar-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-caesar-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-ivy-league",
+   "category": "01_Short_Haircuts",
+   "name": "Ivy League",
+   "description": "",
+   "sort": 6,
+   "thumb": "short-hair-ivy-league-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-ivy-league-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-ivy-league-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-ivy-league-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-high-and-tight",
+   "category": "01_Short_Haircuts",
+   "name": "High and Tight",
+   "description": "",
+   "sort": 7,
+   "thumb": "short-hair-high-and-tight-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-high-and-tight-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-high-and-tight-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-high-and-tight-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "short-hair-short-spiky-hair",
+   "category": "01_Short_Haircuts",
+   "name": "Short Spiky Hair",
+   "description": "",
+   "sort": 8,
+   "thumb": "short-hair-short-spiky-hair-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "short-hair-short-spiky-hair-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "short-hair-short-spiky-hair-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "short-hair-short-spiky-hair-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-textured-fringe",
+   "category": "02_Medium_Hairstyles",
+   "name": "Textured Fringe",
+   "description": "",
+   "sort": 9,
+   "thumb": "medium-hai-textured-fringe-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-textured-fringe-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-textured-fringe-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-textured-fringe-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-messy-fringe",
+   "category": "02_Medium_Hairstyles",
+   "name": "Messy Fringe",
+   "description": "",
+   "sort": 10,
+   "thumb": "medium-hai-messy-fringe-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-messy-fringe-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-messy-fringe-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-messy-fringe-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-classic-side-part",
+   "category": "02_Medium_Hairstyles",
+   "name": "Classic Side Part",
+   "description": "",
+   "sort": 11,
+   "thumb": "medium-hai-classic-side-part-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-classic-side-part-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-classic-side-part-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-classic-side-part-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-modern-quiff",
+   "category": "02_Medium_Hairstyles",
+   "name": "Modern Quiff",
+   "description": "",
+   "sort": 12,
+   "thumb": "medium-hai-modern-quiff-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-modern-quiff-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-modern-quiff-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-modern-quiff-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-messy-quiff",
+   "category": "02_Medium_Hairstyles",
+   "name": "Messy Quiff",
+   "description": "",
+   "sort": 13,
+   "thumb": "medium-hai-messy-quiff-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-messy-quiff-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-messy-quiff-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-messy-quiff-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-slick-back",
+   "category": "02_Medium_Hairstyles",
+   "name": "Slick Back",
+   "description": "",
+   "sort": 14,
+   "thumb": "medium-hai-slick-back-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-slick-back-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-slick-back-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-slick-back-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-comb-over",
+   "category": "02_Medium_Hairstyles",
+   "name": "Comb Over",
+   "description": "",
+   "sort": 15,
+   "thumb": "medium-hai-comb-over-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-comb-over-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-comb-over-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-comb-over-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-bro-flow",
+   "category": "02_Medium_Hairstyles",
+   "name": "Bro Flow",
+   "description": "",
+   "sort": 16,
+   "thumb": "medium-hai-bro-flow-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-bro-flow-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-bro-flow-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-bro-flow-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-middle-part-curtains",
+   "category": "02_Medium_Hairstyles",
+   "name": "Middle Part Curtains",
+   "description": "Longer, flowy hair with a middle part.",
+   "sort": 17,
+   "thumb": "medium-hai-middle-part-curtains-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-middle-part-curtains-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-middle-part-curtains-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-middle-part-curtains-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "medium-hai-two-block",
+   "category": "02_Medium_Hairstyles",
+   "name": "Two Block",
+   "description": "",
+   "sort": 18,
+   "thumb": "medium-hai-two-block-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "medium-hai-two-block-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "medium-hai-two-block-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "medium-hai-two-block-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-long-layered-hair",
+   "category": "03_Long_Hairstyles",
+   "name": "Long Layered Hair",
+   "description": "",
+   "sort": 19,
+   "thumb": "long-hairs-long-layered-hair-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-long-layered-hair-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-long-layered-hair-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-long-layered-hair-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-shoulder-length-flow",
+   "category": "03_Long_Hairstyles",
+   "name": "Shoulder Length Flow",
+   "description": "",
+   "sort": 20,
+   "thumb": "long-hairs-shoulder-length-flow-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-shoulder-length-flow-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-shoulder-length-flow-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-shoulder-length-flow-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-man-bun",
+   "category": "03_Long_Hairstyles",
+   "name": "Man Bun",
+   "description": "",
+   "sort": 21,
+   "thumb": "long-hairs-man-bun-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-man-bun-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-man-bun-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-man-bun-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-top-knot",
+   "category": "03_Long_Hairstyles",
+   "name": "Top Knot",
+   "description": "",
+   "sort": 22,
+   "thumb": "long-hairs-top-knot-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-top-knot-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-top-knot-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-top-knot-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-long-slick-back",
+   "category": "03_Long_Hairstyles",
+   "name": "Long Slick Back",
+   "description": "",
+   "sort": 23,
+   "thumb": "long-hairs-long-slick-back-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-long-slick-back-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-long-slick-back-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-long-slick-back-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-long-curtains",
+   "category": "03_Long_Hairstyles",
+   "name": "Long Curtains",
+   "description": "",
+   "sort": 24,
+   "thumb": "long-hairs-long-curtains-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-long-curtains-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-long-curtains-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-long-curtains-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-wolf-cut",
+   "category": "03_Long_Hairstyles",
+   "name": "Wolf Cut",
+   "description": "",
+   "sort": 25,
+   "thumb": "long-hairs-wolf-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-wolf-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-wolf-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-wolf-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "long-hairs-modern-mullet",
+   "category": "03_Long_Hairstyles",
+   "name": "Modern Mullet",
+   "description": "",
+   "sort": 26,
+   "thumb": "long-hairs-modern-mullet-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "long-hairs-modern-mullet-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "long-hairs-modern-mullet-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "long-hairs-modern-mullet-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-low-taper",
+   "category": "04_Taper_and_Fade",
+   "name": "Low Taper",
+   "description": "Subtle taper, clean and natural.",
+   "sort": 27,
+   "thumb": "taper-low-taper-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-low-taper-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-low-taper-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-low-taper-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-mid-taper",
+   "category": "04_Taper_and_Fade",
+   "name": "Mid Taper",
+   "description": "Balanced taper, more definition.",
+   "sort": 28,
+   "thumb": "taper-mid-taper-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-mid-taper-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-mid-taper-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-mid-taper-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-high-taper",
+   "category": "04_Taper_and_Fade",
+   "name": "High Taper",
+   "description": "Bold taper, sharp and stylish.",
+   "sort": 29,
+   "thumb": "taper-high-taper-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-high-taper-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-high-taper-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-high-taper-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-low-taper-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Low Taper Fade",
+   "description": "Taper with a soft fade.",
+   "sort": 30,
+   "thumb": "taper-low-taper-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-low-taper-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-low-taper-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-low-taper-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-mid-taper-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Mid Taper Fade",
+   "description": "Classic fade, versatile style.",
+   "sort": 31,
+   "thumb": "taper-mid-taper-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-mid-taper-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-mid-taper-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-mid-taper-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-high-taper-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "High Taper Fade",
+   "description": "Clean fade, maximum contrast.",
+   "sort": 32,
+   "thumb": "taper-high-taper-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-high-taper-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-high-taper-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-high-taper-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-low-skin-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Low Skin Fade",
+   "description": "Ultra clean, premium finish.",
+   "sort": 33,
+   "thumb": "taper-low-skin-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-low-skin-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-low-skin-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-low-skin-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-mid-skin-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Mid Skin Fade",
+   "description": "Modern and sharp.",
+   "sort": 34,
+   "thumb": "taper-mid-skin-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-mid-skin-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-mid-skin-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-mid-skin-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-high-skin-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "High Skin Fade",
+   "description": "Bold, clean, eye-catching.",
+   "sort": 35,
+   "thumb": "taper-high-skin-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-high-skin-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-high-skin-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-high-skin-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-drop-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Drop Fade",
+   "description": "Follows the head shape.",
+   "sort": 36,
+   "thumb": "taper-drop-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-drop-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-drop-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-drop-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-burst-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Burst Fade",
+   "description": "Unique and stylish.",
+   "sort": 37,
+   "thumb": "taper-burst-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-burst-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-burst-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-burst-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "taper-temple-fade",
+   "category": "04_Taper_and_Fade",
+   "name": "Temple Fade",
+   "description": "Focus on the temples.",
+   "sort": 38,
+   "thumb": "taper-temple-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "hair-temple-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "hair-temple-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "hair-temple-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-classic-pompadour",
+   "category": "05_Classic_and_Volume",
+   "name": "Classic Pompadour",
+   "description": "High volume with a smooth, elegant finish.",
+   "sort": 39,
+   "thumb": "classic-an-classic-pompadour-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-classic-pompadour-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-classic-pompadour-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-classic-pompadour-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-modern-pompadour",
+   "category": "05_Classic_and_Volume",
+   "name": "Modern Pompadour",
+   "description": "Textured volume with a natural look.",
+   "sort": 40,
+   "thumb": "classic-an-modern-pompadour-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-modern-pompadour-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-modern-pompadour-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-modern-pompadour-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-textured-pompadour",
+   "category": "05_Classic_and_Volume",
+   "name": "Textured Pompadour",
+   "description": "Full volume with a messy, stylish texture.",
+   "sort": 41,
+   "thumb": "classic-an-textured-pompadour-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-textured-pompadour-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-textured-pompadour-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-textured-pompadour-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-classic-quiff",
+   "category": "05_Classic_and_Volume",
+   "name": "Classic Quiff",
+   "description": "Voluminous front with a natural sweep.",
+   "sort": 42,
+   "thumb": "classic-an-classic-quiff-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-classic-quiff-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-classic-quiff-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-classic-quiff-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-undercut",
+   "category": "05_Classic_and_Volume",
+   "name": "Undercut",
+   "description": "Longer top with shorter, disconnected sides.",
+   "sort": 43,
+   "thumb": "classic-an-undercut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-undercut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-undercut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-undercut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-disconnected-undercut",
+   "category": "05_Classic_and_Volume",
+   "name": "Disconnected Undercut",
+   "description": "Bold contrast with a clear separation.",
+   "sort": 44,
+   "thumb": "classic-an-disconnected-undercut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-disconnected-undercut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-disconnected-undercut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-disconnected-undercut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-classic-slick-back",
+   "category": "05_Classic_and_Volume",
+   "name": "Classic Slick Back",
+   "description": "Hair swept back for a clean, refined look.",
+   "sort": 45,
+   "thumb": "classic-an-classic-slick-back-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-classic-slick-back-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-classic-slick-back-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-classic-slick-back-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-executive-contour",
+   "category": "05_Classic_and_Volume",
+   "name": "Executive Contour",
+   "description": "A neat, professional and timeless style.",
+   "sort": 46,
+   "thumb": "classic-an-executive-contour-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-executive-contour-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-executive-contour-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-executive-contour-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "classic-an-side-swept-volume",
+   "category": "05_Classic_and_Volume",
+   "name": "Side Swept Volume",
+   "description": "Natural volume swept to one side.",
+   "sort": 47,
+   "thumb": "classic-an-side-swept-volume-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "classic-an-side-swept-volume-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "classic-an-side-swept-volume-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "classic-an-side-swept-volume-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-modern-mohawk",
+   "category": "06_Trending_and_Creative",
+   "name": "Modern Mohawk",
+   "description": "Bold and stylish with a tapered fade.",
+   "sort": 48,
+   "thumb": "trending-a-modern-mohawk-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-modern-mohawk-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-modern-mohawk-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-modern-mohawk-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-faux-hawk",
+   "category": "06_Trending_and_Creative",
+   "name": "Faux Hawk",
+   "description": "A subtle and versatile mohawk look.",
+   "sort": 49,
+   "thumb": "trending-a-faux-hawk-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-faux-hawk-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-faux-hawk-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-faux-hawk-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-burst-fade-mohawk",
+   "category": "06_Trending_and_Creative",
+   "name": "Burst Fade Mohawk",
+   "description": "A modern mohawk with a burst fade.",
+   "sort": 50,
+   "thumb": "trending-a-burst-fade-mohawk-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-burst-fade-mohawk-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-burst-fade-mohawk-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-burst-fade-mohawk-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-edgar-cut",
+   "category": "06_Trending_and_Creative",
+   "name": "Edgar Cut",
+   "description": "A sharp, trendy and bold style.",
+   "sort": 51,
+   "thumb": "trending-a-edgar-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-edgar-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-edgar-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-edgar-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-low-taper-fluffy-hair",
+   "category": "06_Trending_and_Creative",
+   "name": "Low Taper Fluffy Hair",
+   "description": "Natural, voluminous and casual.",
+   "sort": 52,
+   "thumb": "trending-a-low-taper-fluffy-hair-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-low-taper-fluffy-hair-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-low-taper-fluffy-hair-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-low-taper-fluffy-hair-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-curly-fringe",
+   "category": "06_Trending_and_Creative",
+   "name": "Curly Fringe",
+   "description": "Defined curls with a relaxed fringe.",
+   "sort": 53,
+   "thumb": "trending-a-curly-fringe-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-curly-fringe-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-curly-fringe-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-curly-fringe-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-curly-top-fade",
+   "category": "06_Trending_and_Creative",
+   "name": "Curly Top Fade",
+   "description": "Curly volume with a clean fade.",
+   "sort": 54,
+   "thumb": "trending-a-curly-top-fade-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-curly-top-fade-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-curly-top-fade-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-curly-top-fade-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-modern-mullet",
+   "category": "06_Trending_and_Creative",
+   "name": "Modern Mullet",
+   "description": "",
+   "sort": 55,
+   "thumb": "trending-a-modern-mullet-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-modern-mullet-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-modern-mullet-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-modern-mullet-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-butterfly-haircut",
+   "category": "06_Trending_and_Creative",
+   "name": "Butterfly Haircut",
+   "description": "Flowing, layered hair with natural volume.",
+   "sort": 56,
+   "thumb": "trending-a-butterfly-haircut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-butterfly-haircut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-butterfly-haircut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-butterfly-haircut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-messy-textured-top",
+   "category": "06_Trending_and_Creative",
+   "name": "Messy Textured Top",
+   "description": "A natural, tousled and effortless look.",
+   "sort": 57,
+   "thumb": "trending-a-messy-textured-top-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-messy-textured-top-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-messy-textured-top-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-messy-textured-top-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-spiky-texture",
+   "category": "06_Trending_and_Creative",
+   "name": "Spiky Texture",
+   "description": "A sharp and energetic style.",
+   "sort": 58,
+   "thumb": "trending-a-spiky-texture-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-spiky-texture-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-spiky-texture-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-spiky-texture-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "trending-a-modern-textured-crop",
+   "category": "06_Trending_and_Creative",
+   "name": "Modern Textured Crop",
+   "description": "",
+   "sort": 59,
+   "thumb": "trending-a-modern-textured-crop-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "trending-a-modern-textured-crop-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "trending-a-modern-textured-crop-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "trending-a-modern-textured-crop-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-classic-short",
+   "category": "07_Kids_Short",
+   "name": "Classic Short",
+   "description": "Simple, neat and clean.",
+   "sort": 60,
+   "thumb": "kids-short-classic-short-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-classic-short-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-classic-short-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-classic-short-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-crew-cut",
+   "category": "07_Kids_Short",
+   "name": "Crew Cut",
+   "description": "",
+   "sort": 61,
+   "thumb": "kids-short-crew-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-crew-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-crew-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-crew-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-buzz-cut",
+   "category": "07_Kids_Short",
+   "name": "Buzz Cut",
+   "description": "",
+   "sort": 62,
+   "thumb": "kids-short-buzz-cut-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-buzz-cut-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-buzz-cut-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-buzz-cut-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-french-crop-kids",
+   "category": "07_Kids_Short",
+   "name": "French Crop Kids",
+   "description": "",
+   "sort": 63,
+   "thumb": "kids-short-french-crop-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-french-crop-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-french-crop-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-french-crop-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-side-part",
+   "category": "07_Kids_Short",
+   "name": "Side Part",
+   "description": "",
+   "sort": 64,
+   "thumb": "kids-short-side-part-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-side-part-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-side-part-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-side-part-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-comb-over",
+   "category": "07_Kids_Short",
+   "name": "Comb Over",
+   "description": "",
+   "sort": 65,
+   "thumb": "kids-short-comb-over-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-comb-over-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-comb-over-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-comb-over-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-spiky-short",
+   "category": "07_Kids_Short",
+   "name": "Spiky Short",
+   "description": "Fun and energetic style.",
+   "sort": 66,
+   "thumb": "kids-short-spiky-short-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-spiky-short-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-spiky-short-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-spiky-short-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-textured-top",
+   "category": "07_Kids_Short",
+   "name": "Textured Top",
+   "description": "Natural and playful look.",
+   "sort": 67,
+   "thumb": "kids-short-textured-top-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-textured-top-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-textured-top-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-textured-top-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-taper-fade-kids",
+   "category": "07_Kids_Short",
+   "name": "Taper Fade Kids",
+   "description": "Clean sides with a natural top.",
+   "sort": 68,
+   "thumb": "kids-short-taper-fade-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-taper-fade-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-taper-fade-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-taper-fade-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-curly-top-kids",
+   "category": "07_Kids_Short",
+   "name": "Curly Top Kids",
+   "description": "Perfect for natural curls.",
+   "sort": 69,
+   "thumb": "kids-short-curly-top-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-curly-top-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-curly-top-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-curly-top-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-mini-mohawk",
+   "category": "07_Kids_Short",
+   "name": "Mini Mohawk",
+   "description": "Bold and playful style.",
+   "sort": 70,
+   "thumb": "kids-short-mini-mohawk-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-mini-mohawk-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-mini-mohawk-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-mini-mohawk-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-short-long-top-kids",
+   "category": "07_Kids_Short",
+   "name": "Long Top Kids",
+   "description": "Slightly longer top for a stylish look.",
+   "sort": 71,
+   "thumb": "kids-short-long-top-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-short-long-top-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-short-long-top-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-short-long-top-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-classic-layered",
+   "category": "08_Kids_Long",
+   "name": "Classic Layered",
+   "description": "Natural layers with soft volume.",
+   "sort": 72,
+   "thumb": "kids-long-classic-layered-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-classic-layered-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-classic-layered-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-classic-layered-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-long-side-swept",
+   "category": "08_Kids_Long",
+   "name": "Long Side Swept",
+   "description": "",
+   "sort": 73,
+   "thumb": "kids-long-long-side-swept-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-long-side-swept-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-long-side-swept-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-long-side-swept-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-middle-part-curtains",
+   "category": "08_Kids_Long",
+   "name": "Middle Part Curtains",
+   "description": "Longer, flowy hair with a middle part.",
+   "sort": 74,
+   "thumb": "kids-long-middle-part-curtains-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-middle-part-curtains-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-middle-part-curtains-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-middle-part-curtains-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-long-wavy",
+   "category": "08_Kids_Long",
+   "name": "Long Wavy",
+   "description": "",
+   "sort": 75,
+   "thumb": "kids-long-long-wavy-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-long-wavy-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-long-wavy-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-long-wavy-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-bro-flow-kids",
+   "category": "08_Kids_Long",
+   "name": "Bro Flow Kids",
+   "description": "",
+   "sort": 76,
+   "thumb": "kids-long-bro-flow-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-bro-flow-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-bro-flow-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-bro-flow-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-long-textured",
+   "category": "08_Kids_Long",
+   "name": "Long Textured",
+   "description": "Layered and slightly messy for a trendy look.",
+   "sort": 77,
+   "thumb": "kids-long-long-textured-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-long-textured-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-long-textured-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-long-textured-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-modern-mullet-kids",
+   "category": "08_Kids_Long",
+   "name": "Modern Mullet Kids",
+   "description": "",
+   "sort": 78,
+   "thumb": "kids-long-modern-mullet-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-modern-mullet-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-modern-mullet-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-modern-mullet-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-long-fringe",
+   "category": "08_Kids_Long",
+   "name": "Long Fringe",
+   "description": "Longer fringe with soft, natural volume.",
+   "sort": 79,
+   "thumb": "kids-long-long-fringe-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-long-fringe-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-long-fringe-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-long-fringe-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-man-bun-kids",
+   "category": "08_Kids_Long",
+   "name": "Man Bun Kids",
+   "description": "Long hair tied back for a neat look.",
+   "sort": 80,
+   "thumb": "kids-long-man-bun-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-man-bun-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-man-bun-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-man-bun-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-top-knot-kids",
+   "category": "08_Kids_Long",
+   "name": "Top Knot Kids",
+   "description": "Longer hair tied at the crown.",
+   "sort": 81,
+   "thumb": "kids-long-top-knot-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-top-knot-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-top-knot-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-top-knot-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-shoulder-length-flow",
+   "category": "08_Kids_Long",
+   "name": "Shoulder Length Flow",
+   "description": "",
+   "sort": 82,
+   "thumb": "kids-long-shoulder-length-flow-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-shoulder-length-flow-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-shoulder-length-flow-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-shoulder-length-flow-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "kids-long-long-curly-kids",
+   "category": "08_Kids_Long",
+   "name": "Long Curly Kids",
+   "description": "Natural curls with longer, bouncy volume.",
+   "sort": 83,
+   "thumb": "kids-long-long-curly-kids-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "kids-long-long-curly-kids-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "kids-long-long-curly-kids-side.jpg",
+     "sort": 2
+    },
+    {
+     "label": "Back",
+     "path": "kids-long-long-curly-kids-back.jpg",
+     "sort": 3
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-clean-shaven",
+   "category": "09_Beard_Styles",
+   "name": "Clean Shaven",
+   "description": "No beard, fresh and clean look.",
+   "sort": 84,
+   "thumb": "beard-styl-clean-shaven-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-clean-shaven-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-clean-shaven-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-stubble",
+   "category": "09_Beard_Styles",
+   "name": "Stubble",
+   "description": "Short, even growth (1-3 mm).",
+   "sort": 85,
+   "thumb": "beard-styl-stubble-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-stubble-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-stubble-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-light-beard",
+   "category": "09_Beard_Styles",
+   "name": "Light Beard",
+   "description": "Short and neat (3-7 mm).",
+   "sort": 86,
+   "thumb": "beard-styl-light-beard-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-light-beard-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-light-beard-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-medium-beard",
+   "category": "09_Beard_Styles",
+   "name": "Medium Beard",
+   "description": "Balanced length (7-12 mm).",
+   "sort": 87,
+   "thumb": "beard-styl-medium-beard-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-medium-beard-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-medium-beard-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-full-beard",
+   "category": "09_Beard_Styles",
+   "name": "Full Beard",
+   "description": "Thick and natural (12+ mm).",
+   "sort": 88,
+   "thumb": "beard-styl-full-beard-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-full-beard-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-full-beard-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-short-boxed-beard",
+   "category": "09_Beard_Styles",
+   "name": "Short Boxed Beard",
+   "description": "Clean lines, well-shaped.",
+   "sort": 89,
+   "thumb": "beard-styl-short-boxed-beard-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-short-boxed-beard-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-short-boxed-beard-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-long-beard",
+   "category": "09_Beard_Styles",
+   "name": "Long Beard",
+   "description": "Extended length, bold look.",
+   "sort": 90,
+   "thumb": "beard-styl-long-beard-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-long-beard-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-long-beard-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-goatee",
+   "category": "09_Beard_Styles",
+   "name": "Goatee",
+   "description": "Chin beard with clean cheeks.",
+   "sort": 91,
+   "thumb": "beard-styl-goatee-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-goatee-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-goatee-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-van-dyke",
+   "category": "09_Beard_Styles",
+   "name": "Van Dyke",
+   "description": "Goatee with mustache, pointed.",
+   "sort": 92,
+   "thumb": "beard-styl-van-dyke-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-van-dyke-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-van-dyke-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-mustache-and-stubble",
+   "category": "09_Beard_Styles",
+   "name": "Mustache and Stubble",
+   "description": "Mustache with light stubble.",
+   "sort": 93,
+   "thumb": "beard-styl-mustache-and-stubble-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-mustache-and-stubble-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-mustache-and-stubble-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-mustache-only",
+   "category": "09_Beard_Styles",
+   "name": "Mustache Only",
+   "description": "Clean chin, just a mustache.",
+   "sort": 94,
+   "thumb": "beard-styl-mustache-only-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-mustache-only-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-mustache-only-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-chin-strap",
+   "category": "09_Beard_Styles",
+   "name": "Chin Strap",
+   "description": "Line along the jawline.",
+   "sort": 95,
+   "thumb": "beard-styl-chin-strap-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-chin-strap-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-chin-strap-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-soul-patch",
+   "category": "09_Beard_Styles",
+   "name": "Soul Patch",
+   "description": "Small patch below the lower lip.",
+   "sort": 96,
+   "thumb": "beard-styl-soul-patch-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-soul-patch-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-soul-patch-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-mutton-chops",
+   "category": "09_Beard_Styles",
+   "name": "Mutton Chops",
+   "description": "Sideburns connected to mustache.",
+   "sort": 97,
+   "thumb": "beard-styl-mutton-chops-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-mutton-chops-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-mutton-chops-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-balbo",
+   "category": "09_Beard_Styles",
+   "name": "Balbo",
+   "description": "Mustache with separated goatee.",
+   "sort": 98,
+   "thumb": "beard-styl-balbo-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-balbo-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-balbo-side.jpg",
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "id": "beard-styl-circle-beard",
+   "category": "09_Beard_Styles",
+   "name": "Circle Beard",
+   "description": "Connected mustache and goatee.",
+   "sort": 99,
+   "thumb": "beard-styl-circle-beard-thumb.jpg",
+   "images": [
+    {
+     "label": "Front",
+     "path": "beard-styl-circle-beard-front.jpg",
+     "sort": 1
+    },
+    {
+     "label": "Side",
+     "path": "beard-styl-circle-beard-side.jpg",
+     "sort": 2
+    }
+   ]
+  }
+ ]
+}

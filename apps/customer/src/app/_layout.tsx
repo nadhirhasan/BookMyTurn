@@ -1,7 +1,4 @@
-import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
-import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
-import { DMSans_600SemiBold } from '@expo-google-fonts/dm-sans/600SemiBold';
-import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
+import { appFonts } from '@/fonts';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -21,11 +18,11 @@ export default function RootLayout() {
   // before their client handlers are attached on a cold browser load.
   const interactive = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const reduced = useReduceMotion();
-  const [loaded, error] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
+  const [loaded, error] = useFonts(appFonts);
   if (!interactive || (!loaded && !error))
-    return <View style={styles.loading}><ActivityIndicator color={colors.action} accessibilityLabel="Loading BookMyTurn"/></View>;
+    return <View style={styles.loading}><ActivityIndicator color={colors.action} accessibilityLabel="Loading Groomio"/></View>;
   if (error)
-    return <View style={styles.loading}><Text>Could not load the app fonts. Please restart BookMyTurn.</Text></View>;
+    return <View style={styles.loading}><Text>Could not load the app fonts. Please restart Groomio.</Text></View>;
   return <SafeAreaProvider><MotionPreferenceProvider reduced={reduced}><ThemeProvider value={theme}><StatusBar style="dark"/>
   <SessionProvider><CustomerProvider><View style={styles.canvas}><View style={styles.app}><Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'slide_from_right', animationDuration: 280, gestureEnabled: true, contentStyle: { backgroundColor: colors.background } }}><Stack.Screen name="salon/[id]/join" options={{presentation:'formSheet',sheetAllowedDetents:[0.85,1],sheetGrabberVisible:true,sheetCornerRadius:24}}/></Stack></View></View></CustomerProvider></SessionProvider>
  </ThemeProvider></MotionPreferenceProvider></SafeAreaProvider>;

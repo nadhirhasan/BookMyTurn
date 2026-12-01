@@ -17,7 +17,7 @@ function SalonListContent() {
   const [archived,setArchived]=useState(false);
   const all=data?.salons??[], active=all.filter(s=>!s.archived_at);
   const salons=all.filter(s=>archived?!!s.archived_at:!s.archived_at);
-  return <ManagementScreen title="BookMyTurn">
+  return <ManagementScreen title="Groomio">
     <View style={{gap:12}}><Text style={type.eyebrow}>MANAGER WORKSPACE</Text><Text accessibilityRole="header" style={type.title}>A clear view{'\n'}<Text style={{color:colors.action}}>of your day.</Text></Text><Text style={type.caption}>{data?.today?new Date(`${data.today}T12:00Z`).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):'Loading your workspace…'}</Text></View>
     {!all.length&&<View style={{gap:10,padding:18,borderRadius:20,backgroundColor:colors.brandSoft}}><Text style={type.section}>Joining an existing team?</Text><Text style={type.body}>Use the invitation your manager shared. You do not need to create a salon.</Text><Button label="Join a salon as a barber" onPress={()=>router.push('/invite')}/></View>}
     {!!active.length&&<View style={{flexDirection:'row',gap:12,paddingVertical:8}}>{[['waiting',active.reduce((n,s)=>n+s.waiting,0)],['in service',active.reduce((n,s)=>n+(s.in_service??0),0)],['requests',active.reduce((n,s)=>n+s.pending,0)]].map(([label,value])=><View key={label} style={{flex:1,flexDirection:'row',gap:6,alignItems:'center'}}><Text style={type.label}>{value}</Text><Text style={type.caption}>{label}</Text></View>)}</View>}
