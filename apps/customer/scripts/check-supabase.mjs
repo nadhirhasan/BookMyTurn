@@ -33,7 +33,11 @@ if (!result.configuration) {
     if (salons.status === 404) fail('The Groomio v2 API is not installed. Apply the supabase/migrations files, then rerun this check.');
     const list = await salons.json();
     if (!salons.ok || !Array.isArray(list)) fail('The public salon listing could not be read.');
-    if (JSON.stringify(list).match(/"(code|key|customer_name|access_key_hash)"/)) fail('The public salon listing contains private fields.');
+    // A service's catalogue code (for example "haircut") is public; any other code or key is not.
+    const leaked = (value, parent) => value && typeof value === 'object' && Object.entries(value).some(([name, inner]) =>
+      (/^(key|customer_?name|access_key_hash|arrival_code(_hash)?|queue_key)$/i.test(name) || (name === 'code' && parent !== 'services'))
+      || leaked(inner, Array.isArray(value) ? parent : name));
+    if (leaked(list)) fail('The public salon listing contains private fields.');
     console.log(`PASS: Anonymous discovery lists ${list.length} active salons without private fields.`);
 
     const styles = await rpc('groomio_hairstyles');

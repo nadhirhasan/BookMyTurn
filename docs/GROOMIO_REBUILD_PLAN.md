@@ -44,8 +44,10 @@ provider is configured ([Final.md §21, §36](Final.md)).
   rejoin, review, leave), Styles catalogue with favourites and angle gallery, style detail, Visits,
   Profile, notifications, appointments and QR scanning, which opens the salon page only.
 - [x] Browser tests rewritten for v2 (23 tests in Edge).
-- [ ] Apply to the hosted development project, load seeds, upload images and set the reset-code
-  email template (needs approval).
+- [x] Applied to the hosted development project with both seeds (1 December 2026).
+  `npm run check:supabase` passes.
+- [ ] Upload hairstyle images (owner runs `upload-hairstyles.mjs` with the service-role key).
+- [ ] Paste the reset-code email template into the dashboard.
 
 Not in the prototype, kept by decision: appointments (request, list, cancel) and QR scanning.
 Changed from the prototype: sign-in uses an email address, because mobile-number accounts need an
