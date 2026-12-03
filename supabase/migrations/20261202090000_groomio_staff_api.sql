@@ -501,7 +501,7 @@ begin
       insert into groomio_private.branches (business_id, slug, name, area, address, phone, opens_at, closes_at, status, hue)
       values (a.business_id, new_slug, case when nm ~* 'branch$' then nm else nm || ' Branch' end, regexp_replace(nm, '\s+Branch$', '', 'i'),
         btrim(d ->> 'address'), btrim(d ->> 'phone'), coalesce((d ->> 'opensAt')::time, '09:00'), coalesce((d ->> 'closesAt')::time, '20:00'),
-        'pending', (select coalesce(max(x.hue), 174) from groomio_private.branches x where x.business_id = a.business_id))
+        'active', (select coalesce(max(x.hue), 174) from groomio_private.branches x where x.business_id = a.business_id))
       returning * into b;
     exception when check_violation or invalid_datetime_format or datetime_field_overflow then
       raise exception 'invalid_hours';

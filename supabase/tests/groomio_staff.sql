@@ -216,8 +216,8 @@ select pg_temp.fails($$select pg_temp.s('update_branch', jsonb_build_object('bra
 select pg_temp.check(pg_temp.s('update_branch', jsonb_build_object('branch', pg_temp.get('aku'), 'address', '14 Main Street, Akurana', 'phone', '+94 81 237 4410',
   'opensAt', '08:30', 'closesAt', '21:00', 'window', 25, 'accepting', true, 'latePolicy', 'moveback')) @> '{"window":25,"latePolicy":"moveback","opensAt":"08:30"}', 'branch updated');
 select pg_temp.put('nb', pg_temp.s('add_branch', jsonb_build_object('name', 'Katugastota North', 'address', '5 Lake Road, Katugastota', 'phone', '+94 81 222 3333'))::text);
-select pg_temp.check(pg_temp.get('nb')::jsonb @> '{"status":"pending","name":"Katugastota North Branch","slug":"royal-salon-katugastota-north"}', 'new branch waits for approval');
-select pg_temp.check(jsonb_array_length(public.groomio_salons()) = 11, 'pending branch hidden from customers');
+select pg_temp.check(pg_temp.get('nb')::jsonb @> '{"status":"active","name":"Katugastota North Branch","slug":"royal-salon-katugastota-north"}', 'new branch is live at once');
+select pg_temp.check(jsonb_array_length(public.groomio_salons()) = 12, 'new branch listed for customers');
 select pg_temp.put('sv', pg_temp.s('save_service', jsonb_build_object('name', 'Hot towel shave', 'minutes', 20, 'price', 700))::text);
 select pg_temp.check((select count(*) from jsonb_object_keys((select s -> 'branches' from jsonb_array_elements(pg_temp.get('sv')::jsonb) s
   where s ->> 'name' = 'Hot towel shave'))) = 5, 'new service added to every branch');
