@@ -1,95 +1,111 @@
-import { test, expect } from '@playwright/test';
-import { createWorld, vl, vt } from './business';
+import { test, expect, type Page } from '@playwright/test';
+import { createWorld, pinOnMap, vl, vt } from './business';
 
-test('a new owner registers their salon in six steps and it opens live', async ({ page }) => {
+const openSignUp = async (page: Page) => {
+  await page.getByRole('button', { name: 'Register Your Salon' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your owner account' })).toBeVisible();
+};
+const fillOwner = async (page: Page, o: { email: string; pw?: string; business?: string }) => {
+  await vl(page, 'Your name').fill('Nadeesha Perera');
+  await vl(page, 'Mobile number').fill('077 123 4567');
+  await vl(page, 'Business name').fill(o.business ?? 'Shine Studio');
+  await vl(page, 'Email address').fill(o.email);
+  await vl(page, 'Create password').fill(o.pw ?? 'Shine password 1');
+  await vl(page, 'Confirm password').fill(o.pw ?? 'Shine password 1');
+};
+test('a new owner signs up in one step and lands on their dashboard', async ({ page }) => {
   const world = createWorld();
   await world.install(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Register Your Salon' }).click();
-  await expect(page.getByRole('heading', { name: 'Owner account' })).toBeVisible();
-  await expect(vt(page, 'Step 1 of 6')).toBeVisible();
+  await openSignUp(page);
 
-  // 1. Owner account
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(vt(page, 'Enter your name.').last()).toBeVisible();
-  await vl(page, 'Owner name').fill('Nadeesha Perera');
-  await vl(page, 'Contact number', { exact: true }).fill('+94 77 123 4567');
-  await vl(page, 'Email address').fill('nadeesha@example.invalid');
-  await vl(page, 'Create password').fill('Shine password 1');
+  // Errors show under each field.
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(vt(page, 'Enter your name.')).toBeVisible();
+  await expect(vt(page, 'Enter your business name.')).toBeVisible();
+  await fillOwner(page, { email: 'nadeesha@example.invalid' });
   await vl(page, 'Confirm password').fill('Shine password 2');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(vt(page, 'The two passwords do not match.').last()).toBeVisible();
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(vt(page, 'The two passwords do not match.')).toBeVisible();
   await vl(page, 'Confirm password').fill('Shine password 1');
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Create account' }).click();
 
-  // 2. Salon details
-  await expect(page.getByRole('heading', { name: 'Salon details' })).toBeVisible();
-  await vl(page, 'Salon name', { exact: true }).fill('Shine Studio');
-  await vl(page, 'Branch name (shown after the salon name)').fill('Colombo 05');
+  // Straight into the dashboard: nothing else is required.
+  await expect(page.getByRole('heading', { name: 'Shine Studio' })).toBeVisible();
+  await expect(vt(page, 'Welcome to Groomio Business. Add your salon to start receiving customers.')).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveText(['Dashboard', 'Queue', 'Branches', 'Staff', 'Services']);
+  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible();
+  expect(world.calls.find(c => c.action === 'register')!.data).toEqual({ name: 'Nadeesha Perera', phone: '077 123 4567', business: 'Shine Studio' });
+
+  // Every other tab points to adding the salon first.
+  for (const t of ['Queue', 'Branches', 'Staff', 'Services']) {
+    await page.getByRole('tab', { name: t }).click();
+    await expect(page.getByRole('heading', { name: 'Add your first salon' })).toBeVisible();
+  }
+
+  // Add the salon from the checklist, pinned on the map.
+  await page.getByRole('tab', { name: 'Dashboard' }).click();
+  await page.getByRole('button', { name: 'Add salon' }).click();
+  await page.getByRole('button', { name: 'Add your salon' }).last().click();
+  await expect(vt(page, 'Pin the salon on the map.')).toBeVisible();
+  await pinOnMap(page);
+  await vl(page, 'Area or branch name').fill('Colombo 05');
   await expect(vt(page, 'Customers see "Shine Studio — Colombo 05".')).toBeVisible();
-  await vl(page, 'Salon contact number').fill('+94 11 250 1234');
-  await vl(page, 'Map location (Google Maps link)').fill('maps.google.com/x');
-  await vl(page, 'Address', { exact: true }).fill('22 Havelock Road, Colombo 05');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(vt(page, 'Enter a Google Maps link starting with https://, or leave it empty.').last()).toBeVisible();
-  await vl(page, 'Map location (Google Maps link)').fill('https://maps.google.com/?q=Shine');
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await vl(page, 'Address').fill('22 Havelock Road, Colombo 05');
+  await vl(page, 'Contact number').fill('011 250 1234');
+  await page.getByRole('button', { name: 'Closes: 20:00 · 8:00 PM' }).click();
+  await page.getByRole('radio', { name: '07:00 · 7:00 AM' }).click();
+  await page.getByRole('button', { name: 'Add your salon' }).last().click();
+  await expect(vt(page, 'Closing time must be after opening time.')).toBeVisible();
+  await page.getByRole('button', { name: 'Closes: 07:00 · 7:00 AM' }).click();
+  await page.getByRole('radio', { name: '19:30 · 7:30 PM' }).click();
+  await page.getByRole('button', { name: 'Add your salon' }).last().click();
+  await expect(vt(page, 'Shine Studio — Colombo 05 is live. Customers can find it now.')).toBeVisible();
+  expect(world.calls.find(c => c.action === 'add_branch')!.data).toMatchObject({ name: 'Colombo 05', closesAt: '19:30', latitude: 6.8935, longitude: 79.8572 });
 
-  // 3. Services: switch one off, change a price, add a custom one
-  await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible();
-  await page.getByRole('switch', { name: 'Offer Facial' }).click();
-  await page.getByLabel('Starting price for Haircut', { exact: true }).fill('900');
-  await vl(page, 'Custom service name').fill('Keratin treatment');
-  await vl(page, 'From LKR').fill('6500');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByLabel('Starting price for Keratin treatment')).toHaveValue('6500');
-  await page.getByRole('button', { name: 'Continue' }).click();
-
-  // 4. Staff: a barber is required
-  await expect(page.getByRole('heading', { name: 'Staff' })).toBeVisible();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(vt(page, 'Add at least one barber so customers can join your queue.').last()).toBeVisible();
-  await vl(page, 'Name', { exact: true }).fill('Kavindu Silva');
+  // The checklist moves on; the salon has the standard menu.
+  await expect(page.getByRole('button', { name: 'Add salon' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add staff' }).click();
+  await expect(page.getByRole('heading', { name: 'Staff management' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add staff' }).click();
+  await vl(page, 'Name').fill('Kavindu Silva');
   await vl(page, 'Sign-in email').fill('kavindu@example.invalid');
   await page.getByRole('button', { name: 'Add staff member' }).click();
-  await expect(vt(page, 'Kavindu Silva · Barber')).toBeVisible();
-  await page.getByRole('button', { name: 'Continue' }).click();
-
-  // 5. Branches: one extra
-  await expect(page.getByRole('heading', { name: 'Branches' })).toBeVisible();
-  await vl(page, 'Branch name', { exact: true }).fill('Nugegoda');
-  await vl(page, 'Contact number', { exact: true }).fill('+94 11 280 9876');
-  await vl(page, 'Address', { exact: true }).fill('8 High Level Road, Nugegoda');
-  await page.getByRole('button', { name: 'Add branch' }).click();
-  await expect(vt(page, '8 High Level Road, Nugegoda')).toBeVisible();
-  await page.getByRole('button', { name: 'Continue' }).click();
-
-  // 6. Launch
-  await expect(page.getByRole('heading', { name: 'Launch' })).toBeVisible();
-  await expect(vt(page, 'Shine Studio — Colombo 05')).toBeVisible();
-  await expect(vt(page, /goes live in the Groomio customer app as soon as you launch/)).toBeVisible();
-  await page.getByRole('button', { name: 'Create account and launch' }).click();
-  await expect(vt(page, 'Shine Studio is live. Customers can find it and join your queue now.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Shine Studio' })).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveText(['Dashboard', 'Queue', 'Branches', 'Staff', 'Services']);
-  await expect(vt(page, 'Owner', { exact: true })).toBeVisible();
-
-  const sent = world.calls.find(c => c.action === 'register')!.data;
-  expect(sent.owner).toEqual({ name: 'Nadeesha Perera', phone: '+94 77 123 4567' });
-  expect(sent.salon).toMatchObject({ name: 'Shine Studio', branch: 'Colombo 05', mapUrl: 'https://maps.google.com/?q=Shine', opensAt: '09:00', closesAt: '20:00' });
-  expect(sent.services.find((v: any) => v.name === 'Facial').enabled).toBe(false);
-  expect(sent.services.find((v: any) => v.name === 'Haircut').price).toBe(900);
-  expect(sent.staff).toEqual([{ name: 'Kavindu Silva', role: 'barber', email: 'kavindu@example.invalid' }]);
-  expect(sent.branches).toHaveLength(1);
-
-  await page.getByRole('tab', { name: 'Branches' }).click();
-  await expect(page.getByTestId('branch-shine-studio-colombo-05')).toContainText('Open');
-  await expect(page.getByTestId('branch-shine-studio-nugegoda')).toBeVisible();
-  await page.getByRole('tab', { name: 'Staff' }).click();
-  await expect(vt(page, /kavindu@example\.invalid · invite pending/)).toBeVisible();
+  await expect(vt(page, 'Kavindu Silva added. They can sign in with that email.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Services' }).click();
+  await expect(page.getByLabel('Haircut starting price at Colombo 05 Branch')).toHaveValue('800');
+  await page.getByRole('tab', { name: 'Dashboard' }).click();
+  await expect(page.getByRole('heading', { name: 'Get started' })).toHaveCount(0);
+  await expect(vt(page, 'Total customers today')).toBeVisible();
 });
 
-test('a signed-in account that is not on a staff list can register a salon', async ({ page }) => {
+test('signing up with an email that already has an account uses that account', async ({ page }) => {
+  const world = createWorld();
+  await world.install(page);
+  await page.goto('/');
+  await openSignUp(page);
+  await fillOwner(page, { email: 'nadeesha@example.invalid' });
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Shine Studio' })).toBeVisible();
+  await page.getByRole('button', { name: 'Log out' }).click();
+
+  // Wrong password: a clear message on the form, no bounce.
+  await openSignUp(page);
+  await fillOwner(page, { email: 'nadeesha@example.invalid', pw: 'Other password 9', business: 'Second Studio' });
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(vt(page, /already has a Groomio account, and this is not its password/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create your owner account' })).toBeVisible();
+
+  // Right password: that account already runs a business, so it opens.
+  await vl(page, 'Create password').fill('Shine password 1');
+  await vl(page, 'Confirm password').fill('Shine password 1');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Shine Studio' })).toBeVisible();
+  await expect(vt(page, 'You already have a business on this account. Opening it.')).toBeVisible();
+  expect(world.businesses.filter(z => z.name === 'Second Studio')).toHaveLength(0);
+});
+
+test('a signed-in account that is not on a staff list can create its business', async ({ page }) => {
   const world = createWorld();
   await world.install(page);
   await page.goto('/');
@@ -98,8 +114,15 @@ test('a signed-in account that is not on a staff list can register a salon', asy
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Not linked to a salon yet' })).toBeVisible();
   await page.getByRole('button', { name: 'Register your salon' }).click();
-  await expect(vt(page, 'You are signed in as someone@example.invalid. Your salon will be linked to this account.')).toBeVisible();
+  await expect(vt(page, 'You are signed in as someone@example.invalid. Your business will be linked to this account.')).toBeVisible();
   await expect(vl(page, 'Create password')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Back', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Not linked to a salon yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Register your salon' }).click();
+  await vl(page, 'Your name').fill('Sam Perera');
+  await vl(page, 'Mobile number').fill('+94 77 765 4321');
+  await vl(page, 'Business name').fill('Sam Cuts');
+  await page.getByRole('button', { name: 'Create my business' }).click();
+  await expect(page.getByRole('heading', { name: 'Sam Cuts' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible();
 });

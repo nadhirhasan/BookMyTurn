@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../supabase/client';
 
-export type AuthOutcome = { ok: true } | { ok: false; error: string };
+export type AuthOutcome = { ok: true } | { ok: false; error: string; /** 'exists': that email already has an account. */ code?: 'exists' };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const PHONE = /^\+?[0-9 ()-]{7,20}$/;
 
@@ -74,8 +74,11 @@ export function createAuth(getClient: ClientGetter, unavailable = 'Account acces
       if ([...password].length < 8) return { ok: false, error: 'Use at least 8 characters for your password.' };
       if (password !== confirm) return { ok: false, error: 'The two passwords do not match.' };
       const { data, error } = await auth().signUp({ email: identifier.trim().toLowerCase(), password, options: { data: { name: name.trim().slice(0, 40) } } });
+      const exists = error && (error.code === 'user_already_exists' || error.code === 'email_exists' || (error.status === 422 && /already registered|already exists/i.test(error.message)));
+      if (exists || (!error && !data.session)) {
+        return { ok: false, error: 'An account with those details already exists. Log in instead.', code: 'exists' };
+      }
       if (error) return { ok: false, error: friendly(error) ?? 'We could not create your account. Please try again.' };
-      if (!data.session) return { ok: false, error: 'An account with those details already exists. Log in instead.' };
       return { ok: true };
     });
   }

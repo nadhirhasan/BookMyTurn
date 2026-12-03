@@ -40,6 +40,7 @@ const P = {
   login: 'M9 4H5v16h4M14 8l4 4-4 4M18 12H8',
   lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  locate: 'M12 2v3M12 19v3M2 12h3M19 12h3M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M20 16v2',
 } as const;
 export type IconName = keyof typeof P;

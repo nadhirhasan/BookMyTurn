@@ -46,7 +46,7 @@ export default function SignIn() {
     <Card flat style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
       <View style={{ flexGrow: 1, flexBasis: 180, gap: 2 }}>
         <Text style={type.label}>New to {brand.name}?</Text>
-        <Text style={type.caption}>Set up your salon in six guided steps.</Text>
+        <Text style={type.caption}>Create your owner account in one step. Add salons, services and staff when you are ready.</Text>
       </View>
       <Btn label="Register Your Salon" onPress={() => router.push('/register')}/>
     </Card>

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createWorld, signIn, vl, vt } from './business';
+import { createWorld, pinOnMap, signIn, vl, vt } from './business';
 
 test('owner dashboard covers all branches and follows the branch selector', async ({ page }) => {
   const world = createWorld();
@@ -52,24 +52,35 @@ test('owner edits a branch and adds one that is live at once', async ({ page }) 
   await page.getByRole('button', { name: 'Save branch' }).click();
   await expect(vt(page, 'Enter a valid contact number.')).toBeVisible();
   await vl(page, 'Contact number').fill('+94 81 237 4411');
-  await vl(page, 'Opens').fill('8:30');
+  await page.getByRole('button', { name: 'Opens: 09:00 · 9:00 AM' }).click();
+  await page.getByRole('radio', { name: '21:00 · 9:00 PM' }).click();
   await page.getByRole('button', { name: 'Save branch' }).click();
-  await expect(vt(page, 'Enter opening and closing times as HH:MM, for example 09:00.')).toBeVisible();
-  await vl(page, 'Opens').fill('08:30');
+  await expect(vt(page, 'Closing time must be after opening time.')).toBeVisible();
+  await page.getByRole('button', { name: 'Opens: 21:00 · 9:00 PM' }).click();
+  await page.getByRole('radio', { name: '08:30 · 8:30 AM' }).click();
   await vl(page, 'Arrival deadline (minutes)').fill('25');
   await page.getByRole('button', { name: 'If a customer is late: Release their place (they can rejoin)' }).click();
   await page.getByRole('radio', { name: 'Move to the end once, then release' }).click();
   await page.getByRole('button', { name: 'Save branch' }).click();
   await expect(vt(page, 'Akurana Branch updated.')).toBeVisible();
   await expect(page.getByTestId('branch-royal-salon-akurana')).toContainText('08:30 – 20:30 · arrival window 25 min');
-  expect(world.branches[0]).toMatchObject({ phone: '+94 81 237 4411', latePolicy: 'moveback', window: 25 });
+  expect(world.branches[0]).toMatchObject({ phone: '+94 81 237 4411', latePolicy: 'moveback', window: 25, latitude: 7.3667 });
+  // Moving the pin.
+  await page.getByRole('button', { name: 'Edit details: Akurana Branch' }).click();
+  await page.getByRole('button', { name: /Salon location: pinned/ }).click();
+  await page.getByRole('button', { name: 'Use my current location' }).click();
+  await page.getByRole('button', { name: 'Confirm location' }).click();
+  await page.getByRole('button', { name: 'Save branch' }).click();
+  await expect(vt(page, 'Akurana Branch updated.')).toBeVisible();
+  expect(world.branches[0]).toMatchObject({ latitude: 6.8935, longitude: 79.8572 });
 
   await page.getByRole('button', { name: 'Add branch' }).click();
+  await pinOnMap(page);
   await vl(page, 'Branch name').fill('Katugastota');
   await vl(page, 'Address').fill('5 Lake Road, Katugastota');
   await vl(page, 'Contact number').fill('+94 81 222 3333');
   await page.getByRole('button', { name: 'Add branch' }).last().click();
-  await expect(vt(page, 'Katugastota Branch added. Customers can find it now.')).toBeVisible();
+  await expect(vt(page, 'Royal Salon — Katugastota is live. Customers can find it now.')).toBeVisible();
   await expect(page.getByTestId('branch-royal-salon-katugastota')).toContainText('Open');
   await expect(page.getByTestId('branch-royal-salon-katugastota')).not.toContainText('Not listed');
 });

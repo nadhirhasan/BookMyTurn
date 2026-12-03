@@ -9,7 +9,8 @@ import { isLive, ROLE_LABEL, STATUS_LABEL, type Availability, type Branch, type 
 import { useBusiness } from '@/providers/BusinessProvider';
 import { fonts, palette, type } from '@/theme';
 import { BarChart, CountUp } from '../charts';
-import { CodeTag, Grid, LKR, Muted, Picker, RolePill, SecHead, Stat, shortBranch, statPill, statusTone } from '../biz';
+import { CodeTag, Grid, HoursFields, IconTile, LKR, Muted, Picker, RolePill, SecHead, Stat, shortBranch, statPill, statusTone } from '../biz';
+import { LocationField, type SalonPoint } from '../location/LocationField';
 
 /** Loads an owner view, and reloads it whenever the live queue board refreshes. */
 function useOwnerData<T>(load: () => Promise<T>, key: string) {
@@ -28,14 +29,66 @@ function useOwnerData<T>(load: () => Promise<T>, key: string) {
 }
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const PHONE = /^\+?[0-9 ]{7,20}$/;
+const hoursError = (o: string, c: string) => !TIME.test(o) || !TIME.test(c) ? 'Choose the opening and closing times.' : c <= o ? 'Closing time must be after opening time.' : null;
+
+// Getting started -------------------------------------------------------------------------
+/** Shown instead of a tab's content while the owner has no salon yet. */
+export function NoSalonYet({ what }: { what: string }) {
+  const { me } = useBusiness();
+  const [adding, setAdding] = useState(false);
+  return <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 28 }}>
+    <IconTile name="building" size={64}/>
+    <Text accessibilityRole="header" style={[type.h3, { textAlign: 'center' }]}>Add your first salon</Text>
+    <Text style={[type.small, { textAlign: 'center', maxWidth: 420 }]}>{what}</Text>
+    {me?.role === 'owner' && <Btn glyph="plus" label="Add your salon" onPress={() => setAdding(true)}/>}
+    {adding && <AddBranchSheet onClose={() => setAdding(false)}/>}
+  </Card>;
+}
+
+/** The owner's setup checklist, until they have a salon and a barber. Every step is optional. */
+function GetStarted() {
+  const { board, setTab } = useBusiness();
+  const [adding, setAdding] = useState(false);
+  if (!board) return null;
+  const salon = board.branches.length > 0, barber = board.barbers.length > 0;
+  if (salon && barber) return null;
+  const steps = [
+    { done: salon, title: 'Add your salon', sub: 'Pin it on the map. Customers can find it and join your queue straight away.', label: 'Add salon', go: () => setAdding(true), ready: true },
+    { done: false, title: 'Check services and prices', sub: 'Your salon starts with the standard menu. Change starting prices or add your own services.', label: 'Open services', go: () => setTab('services'), ready: salon },
+    { done: barber, title: 'Add your barbers', sub: 'Each barber gets their own sign-in with the email you add.', label: 'Add staff', go: () => setTab('staff'), ready: salon },
+  ];
+  return <Card style={{ gap: 12, borderColor: palette.tealBorder, backgroundColor: palette.tealLight }}>
+    <View style={{ gap: 2 }}>
+      <Text accessibilityRole="header" style={type.h3}>Get started</Text>
+      <Text style={type.small}>Set up at your own pace. You can change everything later.</Text>
+    </View>
+    {steps.map((x, i) => <View key={x.title} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: palette.white, opacity: x.ready ? 1 : 0.6 }}>
+      <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: x.done ? palette.teal : palette.tealLight }}>
+        {x.done ? <Icon name="check" size="sm" color="#fff"/> : <Text style={{ fontFamily: fonts.extrabold, fontSize: 13, color: palette.teal }}>{i + 1}</Text>}
+      </View>
+      <View style={{ flex: 1, minWidth: 170, gap: 2 }}>
+        <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, color: palette.text, textDecorationLine: x.done ? 'line-through' : 'none' }}>{x.title}</Text>
+        <Text style={type.caption}>{x.ready ? x.sub : 'Add your salon first.'}</Text>
+      </View>
+      {!x.done && x.ready && <Btn size="sm" variant={i === 0 || i === 2 ? 'primary' : 'soft'} label={x.label} onPress={x.go}/>}
+    </View>)}
+    {adding && <AddBranchSheet onClose={() => setAdding(false)}/>}
+  </Card>;
+}
 
 // Dashboard ------------------------------------------------------------------------------
 export function DashboardTab() {
   const { me, sel, setSel } = useBusiness();
   const { width } = useWindowDimensions();
+  const { board } = useBusiness();
   const { value: d, error } = useOwnerData<Dashboard>(() => staffApi.dashboard(sel), `dash:${sel}:${me?.staffId}`);
-  if (!d) return <Muted center>{error ?? 'Loading the dashboard…'}</Muted>;
   const own = me?.role === 'owner';
+  if (own && board && !board.branches.length) return <>
+    <Note glyph="shield">Welcome, {me?.name.split(' ')[0]}. {me?.business.name} is ready. Add your salon so customers can find you.</Note>
+    <GetStarted/>
+  </>;
+  if (!d) return <Muted center>{error ?? 'Loading the dashboard…'}</Muted>;
   const T = (k: 'customers' | 'remote' | 'walkin' | 'waiting' | 'completed' | 'salesToday' | 'salesMonth' | 'activeBarbers') => d.branches.reduce((a, x) => a + Number(x[k]), 0);
   const multi = d.branches.length > 1;
   const K: [string, number, 'users' | 'coin' | 'check' | 'scissors' | 'clock' | 'chart', string?][] = [
@@ -49,6 +102,7 @@ export function DashboardTab() {
   const top = (k: 'salesToday' | 'customers') => d.branches.reduce((bi, x, i, all) => Number(x[k]) > Number(all[bi]![k]) ? i : bi, 0);
   const empty = !d.branches.some(x => Number(x.customers) || Number(x.salesMonth)) && !d.week.some(w => Number(w.sales));
   return <>
+    {own && <GetStarted/>}
     <Note glyph="shield">Live data for {me?.business.name}. Figures start at zero and grow as you record real services.</Note>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{K.map(([l, v, ic, pre]) => <Card key={l} style={{ flexBasis: cols === 1 ? '100%' : `${100 / cols - 3}%`, flexGrow: 1 }}>
       <View style={{ position: 'absolute', right: 12, top: 12, opacity: 0.7 }}><Icon name={ic} color={palette.teal}/></View>
@@ -110,6 +164,7 @@ export function BranchesTab() {
   const { value: staff } = useOwnerData<StaffMember[]>(() => staffApi.staffList(), 'staff');
   const { value: dash } = useOwnerData<Dashboard>(() => staffApi.dashboard('all'), 'dash:all');
   if (!board) return <Muted center>Loading branches…</Muted>;
+  if (!board.branches.length) return <NoSalonYet what="Each salon (branch) has its own listing in the customer app, with its own queue, staff, prices and hours. Pin it on the map and it goes live at once."/>;
   return <>
     <SecHead title="Branches" sub="Each branch is its own salon listing with its own queue, staff, prices, hours, contact and expenses."
       right={<Btn glyph="plus" label="Add branch" onPress={() => setAdding(true)}/>}/>
@@ -142,21 +197,24 @@ const Line = ({ icon, text }: { icon: 'pin' | 'phone' | 'clock'; text: string })
 function BranchSheet({ branch, onClose }: { branch: Branch; onClose: () => void }) {
   const { run } = useBusiness();
   const [f, setF] = useState({ address: branch.address, phone: branch.phone, opensAt: branch.opensAt, closesAt: branch.closesAt, window: String(branch.window), accepting: branch.accepting, latePolicy: branch.latePolicy as string });
+  const [pin, setPin] = useState<SalonPoint | null>(branch.latitude != null && branch.longitude != null ? { latitude: Number(branch.latitude), longitude: Number(branch.longitude) } : null);
+  const [moved, setMoved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
-    if (!TIME.test(f.opensAt) || !TIME.test(f.closesAt)) { setError('Enter opening and closing times as HH:MM, for example 09:00.'); return; }
+    if (f.address.trim().length < 4) { setError('Enter the salon address.'); return; }
+    if (!PHONE.test(f.phone.trim())) { setError('Enter a valid contact number.'); return; }
+    const bad = hoursError(f.opensAt, f.closesAt);
+    if (bad) { setError(bad); return; }
     const w = Number(f.window);
     if (!(w >= 5 && w <= 90)) { setError('The arrival deadline must be between 5 and 90 minutes.'); return; }
-    const r = await run(() => staffApi.updateBranch({ branch: branch.id, ...f, window: w }), `${branch.name} updated.`);
+    const r = await run(() => staffApi.updateBranch({ branch: branch.id, ...f, address: f.address.trim(), phone: f.phone.trim(), window: w, ...(moved && pin ? pin : {}) }), `${branch.name} updated.`);
     if (r) onClose();
   };
   return <Sheet visible title={`Edit ${branch.name}`} onClose={onClose} footer={<Btn block label="Save branch" onPress={() => void save()}/>}>
-    <Field label="Address / location" value={f.address} onChangeText={v => setF({ ...f, address: v })}/>
+    <LocationField value={pin} place={f.address} onChange={(p, place) => { setPin(p); setMoved(true); if (place?.address) setF(x => ({ ...x, address: place.address })); }}/>
+    <Field label="Address" value={f.address} onChangeText={v => setF({ ...f, address: v })} maxLength={160}/>
     <Field label="Contact number" value={f.phone} onChangeText={v => setF({ ...f, phone: v })} keyboardType="phone-pad"/>
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Field style={{ flex: 1 }} label="Opens" value={f.opensAt} onChangeText={v => setF({ ...f, opensAt: v })} placeholder="09:00" maxLength={5}/>
-      <Field style={{ flex: 1 }} label="Closes" value={f.closesAt} onChangeText={v => setF({ ...f, closesAt: v })} placeholder="20:00" maxLength={5}/>
-    </View>
+    <HoursFields opensAt={f.opensAt} closesAt={f.closesAt} onChange={h => setF({ ...f, ...h })}/>
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
       <Field style={{ flex: 1 }} label="Arrival deadline (minutes)" value={f.window} onChangeText={v => setF({ ...f, window: v.replace(/\D/g, '') })} keyboardType="number-pad" inputMode="numeric"/>
       <Picker style={{ flex: 1 }} label="Status" value={f.accepting ? 'open' : 'closed'} options={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} onChange={v => setF({ ...f, accepting: v === 'open' })}/>
@@ -166,25 +224,38 @@ function BranchSheet({ branch, onClose }: { branch: Branch; onClose: () => void 
   </Sheet>;
 }
 
-function AddBranchSheet({ onClose }: { onClose: () => void }) {
-  const { run } = useBusiness();
+export function AddBranchSheet({ onClose }: { onClose: () => void }) {
+  const { run, board, me } = useBusiness();
+  const first = !board?.branches.length;
   const [f, setF] = useState({ name: '', address: '', phone: '', opensAt: '09:00', closesAt: '20:00' });
+  const [pin, setPin] = useState<SalonPoint | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const save = async () => {
-    if (!f.name.trim() || !f.address.trim() || !f.phone.trim()) { setError('Enter the branch name, address and contact number.'); return; }
-    if (!TIME.test(f.opensAt) || !TIME.test(f.closesAt)) { setError('Enter the hours as HH:MM, for example 09:00.'); return; }
-    const r = await run(() => staffApi.addBranch(f), x => `${x.name} added. Customers can find it now.`);
+    if (!pin) { setError('Pin the salon on the map.'); return; }
+    if (f.name.trim().length < 2) { setError(first ? 'Enter the area or branch name.' : 'Enter the branch name.'); return; }
+    if (f.address.trim().length < 4) { setError('Enter the salon address.'); return; }
+    if (!PHONE.test(f.phone.trim()) || f.phone.replace(/\D/g, '').length < 9) { setError('Enter a valid contact number.'); return; }
+    const bad = hoursError(f.opensAt, f.closesAt);
+    if (bad) { setError(bad); return; }
+    setError(null); setBusy(true);
+    const r = await run(() => staffApi.addBranch({ ...f, name: f.name.trim(), address: f.address.trim(), phone: f.phone.trim(), ...pin }), x => `${x.salon} is live. Customers can find it now.`);
+    setBusy(false);
     if (r) onClose();
   };
-  return <Sheet visible title="Add branch" onClose={onClose} footer={<Btn block label="Add branch" onPress={() => void save()}/>}>
-    <Text style={type.small}>The new branch is listed as its own salon with its own queue, staff, prices and records. It copies your first branch&apos;s service list.</Text>
-    <Field label="Branch name" value={f.name} onChangeText={v => setF({ ...f, name: v })} placeholder="e.g. Katugastota" maxLength={40}/>
-    <Field label="Address" value={f.address} onChangeText={v => setF({ ...f, address: v })}/>
-    <Field label="Contact number" value={f.phone} onChangeText={v => setF({ ...f, phone: v })} keyboardType="phone-pad"/>
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Field style={{ flex: 1 }} label="Opens" value={f.opensAt} onChangeText={v => setF({ ...f, opensAt: v })} maxLength={5}/>
-      <Field style={{ flex: 1 }} label="Closes" value={f.closesAt} onChangeText={v => setF({ ...f, closesAt: v })} maxLength={5}/>
-    </View>
+  const label = first ? 'Add your salon' : 'Add branch';
+  return <Sheet visible title={label} onClose={onClose} footer={<Btn block label={label} loading={busy} onPress={() => void save()}/>}>
+    <Text style={type.small}>{first ? 'Your salon is listed in the customer app as soon as you add it. It starts with the standard service menu, which you can change in Services.'
+      : 'The new branch is listed as its own salon with its own queue, staff, prices and records. It copies your first branch\'s service list.'}</Text>
+    <LocationField value={pin} place={f.address} onChange={(p, place) => {
+      setPin(p); setError(null);
+      if (place) setF(x => ({ ...x, address: x.address.trim() ? x.address : place.address, name: x.name.trim() ? x.name : place.area }));
+    }}/>
+    <Field label={first ? 'Area or branch name' : 'Branch name'} value={f.name} onChangeText={v => setF({ ...f, name: v })} placeholder="e.g. Kandy" maxLength={40}
+      hint={f.name.trim() ? `Customers see "${me?.business.name} — ${f.name.trim().replace(/\s+Branch$/i, '')}".` : undefined}/>
+    <Field label="Address" value={f.address} onChangeText={v => setF({ ...f, address: v })} maxLength={160}/>
+    <Field label="Contact number" value={f.phone} onChangeText={v => setF({ ...f, phone: v })} keyboardType="phone-pad" placeholder="081 234 5678"/>
+    <HoursFields opensAt={f.opensAt} closesAt={f.closesAt} onChange={h => setF({ ...f, ...h })}/>
     {error && <Text accessibilityRole="alert" style={[type.caption, { color: palette.badInk }]}>{error}</Text>}
   </Sheet>;
 }
@@ -195,6 +266,7 @@ export function StaffTab() {
   const { value: staff, error, set } = useOwnerData<StaffMember[]>(() => staffApi.staffList(), 'staff');
   const [edit, setEdit] = useState<StaffMember | 'new' | null>(null);
   const [moving, setMoving] = useState<StaffMember | null>(null);
+  if (board && !board.branches.length) return <NoSalonYet what="Staff work at a salon. Add your salon first, then add your barbers, managers and receptionists here."/>;
   if (!board || !staff) return <Muted center>{error ?? 'Loading staff…'}</Muted>;
   return <>
     <SecHead title="Staff management" sub="Transfer staff between branches. Their queue access follows the branch." right={<Btn glyph="plus" label="Add staff" onPress={() => setEdit('new')}/>}/>
@@ -267,6 +339,7 @@ export function ServicesTab() {
   const { board, run } = useBusiness();
   const { value: rows, error, set } = useOwnerData<ServiceRow[]>(() => staffApi.services(), 'services');
   const [edit, setEdit] = useState<ServiceRow | 'new' | null>(null);
+  if (board && !board.branches.length) return <NoSalonYet what="Prices are set per salon. Add your salon first: it starts with the standard menu, which you can change here."/>;
   if (!board || !rows) return <Muted center>{error ?? 'Loading services…'}</Muted>;
   const brs = board.branches;
   const apply = async (task: () => Promise<ServiceRow[]>, msg?: string) => { const r = await run(task, msg); if (r) set(r); };

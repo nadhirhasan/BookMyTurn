@@ -9,6 +9,7 @@ import { useBusiness } from '@/providers/BusinessProvider';
 import { fonts, palette, type } from '@/theme';
 import { EntryCard, Muted, SecHead, shortBranch, statusTone, useNow } from '../biz';
 import { useQueueActions } from '../queue-actions';
+import { NoSalonYet } from './owner';
 
 const FILTERS = [['active', 'Active'], ['waiting', 'Waiting'], ['in_service', 'In service'], ['completed', 'Completed'], ['absent', 'Absent'], ['cancelled', 'Cancelled']] as const;
 type Filter = typeof FILTERS[number][0];
@@ -23,6 +24,7 @@ export function QueueTab() {
   const [filter, setFilter] = useState<Filter>('active');
   const [only, setOnly] = useState('all');
   if (!board) return <Muted center>{boardError ?? 'Loading the queue…'}</Muted>;
+  if (!board.branches.length) return <NoSalonYet what="Customers join your queue from the Groomio app once your salon is listed. Add it and pin it on the map to go live."/>;
   const multi = board.branches.length > 1;
   const list = board.entries.filter(e => match(e, filter) && (!multi || only === 'all' || e.branchId === only))
     .sort((a, b) => filter === 'completed' ? (b.endedAt ?? '').localeCompare(a.endedAt ?? '') : a.positionAt.localeCompare(b.positionAt));

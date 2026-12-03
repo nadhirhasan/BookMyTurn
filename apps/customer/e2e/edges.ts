@@ -21,6 +21,8 @@ export async function clippedElements(page: Page, where: string): Promise<Clip[]
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
       if ((el as HTMLElement).closest('[aria-hidden="true"]')) continue;
+      // Maps pan under a clipping frame: their tiles always extend past it.
+      if ((el as HTMLElement).closest('.leaflet-container')) continue;
       if (r.left >= -1 && r.right <= vw + 1) continue;
       if (scrollsSideways(el)) continue;
       // Decorative shapes (no text, not a control) may be clipped by their card on purpose.

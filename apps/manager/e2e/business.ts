@@ -22,10 +22,10 @@ type Entry = Record<string, any>;
 
 export function createWorld() {
   const AKU = uid(101), KANDY = uid(102);
-  const svc = [{ id: uid(201), name: 'Haircut', minutes: 25 }, { id: uid(202), name: 'Beard trimming', minutes: 15 }, { id: uid(203), name: 'Facial', minutes: 45 }];
+  const svc: { id: string; name: string; minutes: number; biz?: string }[] = [{ id: uid(201), name: 'Haircut', minutes: 25 }, { id: uid(202), name: 'Beard trimming', minutes: 15 }, { id: uid(203), name: 'Facial', minutes: 45 }];
   const branches: Record<string, any>[] = [
-    { id: AKU, slug: 'royal-salon-akurana', name: 'Akurana Branch', area: 'Akurana', address: '12 Main Street, Akurana', phone: '+94 81 237 4410', status: 'active', accepting: true, opensAt: '09:00', closesAt: '20:30', window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0 },
-    { id: KANDY, slug: 'royal-salon-kandy', name: 'Kandy Branch', area: 'Kandy', address: '45 Dalada Veediya, Kandy', phone: '+94 81 222 9087', status: 'active', accepting: true, opensAt: '08:30', closesAt: '21:00', window: 20, latePolicy: 'moveback', fails: 0, lockedUntil: 0 },
+    { id: AKU, slug: 'royal-salon-akurana', name: 'Akurana Branch', area: 'Akurana', address: '12 Main Street, Akurana', phone: '+94 81 237 4410', status: 'active', accepting: true, opensAt: '09:00', closesAt: '20:30', window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0, latitude: 7.3667, longitude: 80.6167 },
+    { id: KANDY, slug: 'royal-salon-kandy', name: 'Kandy Branch', area: 'Kandy', address: '45 Dalada Veediya, Kandy', phone: '+94 81 222 9087', status: 'active', accepting: true, opensAt: '08:30', closesAt: '21:00', window: 20, latePolicy: 'moveback', fails: 0, lockedUntil: 0, latitude: 7.2936, longitude: 80.6413 },
   ];
   const prices: Record<string, Record<string, { price: number; enabled: boolean }>> = {
     [svc[0]!.id]: { [AKU]: { price: 800, enabled: true }, [KANDY]: { price: 950, enabled: true } },
@@ -49,7 +49,7 @@ export function createWorld() {
   const businesses: { id: string; name: string; demo: boolean }[] = [{ id: ROYAL, name: 'Royal Salon', demo: true }];
   const bizOf = (x: { biz?: string }) => x.biz ?? ROYAL;
   const bizName = (id: string) => businesses.find(z => z.id === id)?.name ?? 'Royal Salon';
-  const extraUsers: { id: string; email: string }[] = [];
+  const extraUsers: { id: string; email: string; password: string }[] = [];
   const entries: Entry[] = [];
   const events: { entry: string; kind: string; by: string; amount: number | null; note: string; at: string }[] = [];
   const notifications: { entry: string; message: string; kind: string }[] = [];
@@ -92,6 +92,7 @@ export function createWorld() {
   const branchJson = (b: Record<string, any>) => ({
     id: b.id, slug: b.slug, name: b.name, short: b.name.replace(/ Branch$/, ''), salon: salonName(b), area: b.area, address: b.address, phone: b.phone,
     status: b.status, accepting: b.accepting, open: b.status === 'active' && b.accepting, opensAt: b.opensAt, closesAt: b.closesAt, window: b.window, latePolicy: b.latePolicy,
+    latitude: b.latitude ?? null, longitude: b.longitude ?? null,
     verifyLockedMinutes: b.lockedUntil > Date.now() ? Math.ceil((b.lockedUntil - Date.now()) / 60000) : 0,
     services: svc.filter(v => prices[v.id]?.[b.id]?.enabled).map(v => ({ id: v.id, name: v.name, price: prices[v.id]![b.id]!.price })),
   });
@@ -283,59 +284,60 @@ export function createWorld() {
         if (!/^\+?[0-9 ]{7,20}$/.test(d.phone ?? '')) fail('invalid_phone');
         if (!(d.closesAt > d.opensAt)) fail('invalid_hours');
         Object.assign(b, { address: d.address, phone: d.phone, opensAt: d.opensAt, closesAt: d.closesAt, window: d.window, accepting: d.accepting, latePolicy: d.latePolicy });
+        if ('latitude' in d) { if (typeof d.latitude !== 'number' || typeof d.longitude !== 'number') fail('invalid_location'); Object.assign(b, { latitude: d.latitude, longitude: d.longitude }); }
         return branchJson(b);
       }
       case 'add_branch': {
         if (a.role !== 'owner') fail('not_allowed');
         if (!/^\+?[0-9 ]{7,20}$/.test(d.phone ?? '')) fail('invalid_phone');
+        if (typeof d.latitude !== 'number' || typeof d.longitude !== 'number') fail('invalid_location');
+        calls.push({ action: 'add_branch', data: d });
         const name = /branch$/i.test(d.name) ? d.name : `${d.name} Branch`;
-        const b = { id: uid(++n), biz: bizOf(a), slug: `royal-salon-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, area: d.name, address: d.address, phone: d.phone, status: 'active', accepting: true, opensAt: d.opensAt, closesAt: d.closesAt, window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0 };
+        const firstOf = branches.find(x => bizOf(x) === bizOf(a));
+        const b = { id: uid(++n), biz: bizOf(a), slug: `${bizName(bizOf(a))} ${d.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, area: d.name, address: d.address, phone: d.phone, status: 'active', accepting: true,
+          opensAt: d.opensAt, closesAt: d.closesAt, window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0, latitude: d.latitude, longitude: d.longitude };
         branches.push(b);
-        for (const v of svc) { const p = prices[v.id]?.[AKU]; if (p) prices[v.id]![b.id] = { ...p }; }
+        if (firstOf) { for (const v of svc) { const p = prices[v.id]?.[firstOf.id]; if (p) prices[v.id]![b.id] = { ...p }; } }
+        else {
+          // The owner's first salon starts with the standard menu.
+          for (const [nm, mins, price, on] of [['Haircut', 25, 800, true], ['Beard trimming', 15, 500, true], ['Haircut and beard', 35, 1200, true], ['Facial', 45, 2000, true], ['Cleanup', 30, 1000, false]] as const) {
+            const id = uid(++n); svc.push({ id, name: nm, minutes: mins, biz: bizOf(a) }); prices[id] = { [b.id]: { price, enabled: on } };
+          }
+        }
         return branchJson(b);
       }
-      case 'services': if (a.role !== 'owner') fail('not_allowed'); return servicesJson();
+      case 'services': if (a.role !== 'owner') fail('not_allowed'); return servicesJson(a);
       case 'save_service': {
         if (a.role !== 'owner') fail('not_allowed');
         if ((d.name ?? '').trim().length < 2) fail('invalid_name');
         if (svc.some(v => v.name.toLowerCase() === d.name.trim().toLowerCase() && v.id !== d.id)) fail('service_exists');
         if (d.id) { const v = svc.find(x => x.id === d.id) ?? fail('not_found'); v.name = d.name.trim(); v.minutes = d.minutes; }
-        else { const v = { id: uid(++n), name: d.name.trim(), minutes: d.minutes }; svc.push(v); prices[v.id] = Object.fromEntries(branches.map(b => [b.id, { price: d.price, enabled: true }])); }
-        return servicesJson();
+        else { const v = { id: uid(++n), name: d.name.trim(), minutes: d.minutes, biz: bizOf(a) }; svc.push(v); prices[v.id] = Object.fromEntries(branches.filter(b => bizOf(b) === bizOf(a)).map(b => [b.id, { price: d.price, enabled: true }])); }
+        return servicesJson(a);
       }
-      case 'set_price': { if (a.role !== 'owner') fail('not_allowed'); const p = prices[d.service]?.[d.branch] ?? fail('not_found'); p.price = d.price; return servicesJson(); }
-      case 'toggle_service': { if (a.role !== 'owner') fail('not_allowed'); const p = prices[d.service]?.[d.branch] ?? fail('not_found'); p.enabled = !p.enabled; return servicesJson(); }
-      case 'add_service_to_branch': { if (a.role !== 'owner') fail('not_allowed'); const row = prices[d.service] ?? fail('not_found'); row[d.branch] = { price: Math.min(...Object.values(row).map(p => p.price)), enabled: true }; return servicesJson(); }
+      case 'set_price': { if (a.role !== 'owner') fail('not_allowed'); const p = prices[d.service]?.[d.branch] ?? fail('not_found'); p.price = d.price; return servicesJson(a); }
+      case 'toggle_service': { if (a.role !== 'owner') fail('not_allowed'); const p = prices[d.service]?.[d.branch] ?? fail('not_found'); p.enabled = !p.enabled; return servicesJson(a); }
+      case 'add_service_to_branch': { if (a.role !== 'owner') fail('not_allowed'); const row = prices[d.service] ?? fail('not_found'); row[d.branch] = { price: Math.min(...Object.values(row).map(p => p.price)), enabled: true }; return servicesJson(a); }
       default: return fail('invalid_request');
     }
   }
-  // Salon registration: the business, its owner, salons, services and staff, live at once.
+  // Owner sign-up: only the business and its owner; salons, services and staff come later.
   function register(d: any) {
     calls.push({ action: 'register', data: d });
     if (!signedIn) fail('sign_in_required');
-    if (!(d.services ?? []).some((v: any) => v.enabled && v.price > 0)) fail('no_service');
-    if (!(d.staff ?? []).some((p: any) => p.role === 'barber')) fail('no_barber');
-    const z = { id: uid(++n), name: d.salon.name, demo: false };
+    if (staff.some(t => t.user === signedIn && t.role === 'owner')) fail('already_owner');
+    if ((d.name ?? '').trim().length < 2) fail('invalid_owner_name');
+    if (!/^\+?[0-9 ]{7,20}$/.test(d.phone ?? '')) fail('invalid_phone');
+    if ((d.business ?? '').trim().length < 2) fail('invalid_salon_name');
+    const z = { id: uid(++n), name: d.business.trim(), demo: false };
     businesses.push(z);
     const email = [...Object.values(USERS), ...extraUsers].find(u => u.id === signedIn)!.email;
-    const owner: Staff = { id: uid(++n), name: d.owner.name, role: 'owner', specialty: '', status: 'available', branch: null, email, user: signedIn, biz: z.id };
+    const owner: Staff = { id: uid(++n), name: d.name.trim(), role: 'owner', specialty: '', status: 'available', branch: null, email, user: signedIn, biz: z.id };
     staff.push(owner);
-    const made = [{ name: d.salon.branch || 'Main', address: d.salon.address, phone: d.salon.phone, opensAt: d.salon.opensAt, closesAt: d.salon.closesAt }, ...(d.branches ?? [])].map((x: any) => {
-      const b = { id: uid(++n), biz: z.id, slug: `${z.name} ${x.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: /branch$/i.test(x.name) ? x.name : `${x.name} Branch`, area: x.name, address: x.address, phone: x.phone,
-        status: 'active', accepting: true, opensAt: x.opensAt, closesAt: x.closesAt, window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0 };
-      branches.push(b);
-      return b;
-    });
-    for (const v of d.services) {
-      const id = uid(++n);
-      svc.push({ id, name: v.name, minutes: v.minutes });
-      prices[id] = Object.fromEntries(made.map(b => [b.id, { price: v.price, enabled: v.enabled }]));
-    }
-    for (const p of d.staff) staff.push({ id: uid(++n), name: p.name, role: p.role, specialty: p.specialty ?? '', status: 'available', branch: made[0]!.id, email: p.email || null, user: null, biz: z.id });
     return meJson(owner);
   }
   const staffList = (a: Staff) => staff.filter(s => s.role !== 'owner' && bizOf(s) === bizOf(a)).map(s => ({ id: s.id, name: s.name, role: s.role, specialty: s.specialty, status: statusName(s.status), branchId: s.branch, email: s.email, linked: !!s.user, self: s.id === a.id }));
-  const servicesJson = () => svc.map(v => ({ id: v.id, name: v.name, minutes: v.minutes, branches: prices[v.id] ?? {} }));
+  const servicesJson = (a: Staff) => svc.filter(v => bizOf(v) === bizOf(a)).map(v => ({ id: v.id, name: v.name, minutes: v.minutes, branches: prices[v.id] ?? {} }));
 
   // What customers do in the Customer app.
   const customer = {
@@ -365,6 +367,8 @@ export function createWorld() {
         }
       });
       const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8+P9/PQAI8gN8l9+gAAAAAElFTkSuQmCC', 'base64');
+      // Map tiles: a blank tile, so tests never depend on OpenStreetMap.
+      await page.route('**/tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: png }));
       await page.route('**/storage/v1/object/public/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: png }));
       await page.route('**/auth/v1/**', async route => {
         expect(new URL(route.request().url()).host).toBe('example.supabase.co');
@@ -382,15 +386,16 @@ export function createWorld() {
         if (path.endsWith('/recover')) return route.fulfill({ json: {} });
         if (path.endsWith('/signup')) {
           const b = route.request().postDataJSON();
-          if (extraUsers.some(x => x.email === b.email)) return route.fulfill({ status: 422, json: { code: 'user_already_exists', msg: 'User already registered' } });
-          const u = Object.values(USERS).find(x => x.email === b.email) ?? (() => { const x = { id: uid(++n), email: b.email as string }; extraUsers.push(x); return x; })();
+          if (extraUsers.some(x => x.email === b.email)) return route.fulfill({ status: 422, json: { code: 422, error_code: 'user_already_exists', msg: 'User already registered' } });
+          const u = Object.values(USERS).find(x => x.email === b.email) ?? (() => { const x = { id: uid(++n), email: b.email as string, password: b.password as string }; extraUsers.push(x); return x; })();
           signedIn = u.id;
           return route.fulfill({ json: sessionOf(u) });
         }
         if (path.endsWith('/token')) {
           const b = route.request().postDataJSON();
-          const u = Object.values(USERS).find(x => x.email === b.email);
-          if (!u || b.password !== PASSWORD) return route.fulfill({ status: 400, json: { code: 'invalid_credentials', msg: 'Invalid login credentials' } });
+          const known = Object.values(USERS).find(x => x.email === b.email && b.password === PASSWORD);
+          const u = known ?? extraUsers.find(x => x.email === b.email && x.password === b.password);
+          if (!u) return route.fulfill({ status: 400, json: { code: 'invalid_credentials', msg: 'Invalid login credentials' } });
           signedIn = u.id;
           return route.fulfill({ json: sessionOf(u) });
         }
@@ -416,3 +421,12 @@ export async function signIn(page: Page, who: Who, world = createWorld()) {
 /** Visible-only locators (sheets and inactive views can stay mounted). */
 export const vt = (page: Page, text: string | RegExp, options?: { exact?: boolean }) => page.getByText(text, options).filter({ visible: true });
 export const vl = (page: Page, text: string | RegExp, options?: { exact?: boolean }) => page.getByLabel(text, options).filter({ visible: true });
+
+/** Opens the map from a sheet and confirms the pin at the device location. */
+export const pinOnMap = async (page: Page) => {
+  await page.getByRole('button', { name: /Salon location: pin it on the map/ }).click();
+  await expect(page.getByRole('heading', { name: 'Salon location' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use my current location' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Confirm location' }).click();
+  await expect(page.getByRole('button', { name: /Salon location: pinned/ })).toBeVisible();
+};

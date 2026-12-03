@@ -215,7 +215,11 @@ select pg_temp.fails($$select pg_temp.s('update_branch', jsonb_build_object('bra
 select pg_temp.fails($$select pg_temp.s('update_branch', jsonb_build_object('branch', pg_temp.get('aku'), 'address', '12 Main Street', 'phone', '+94 81 237 4410', 'opensAt', '20:00', 'closesAt', '09:00', 'window', 20, 'latePolicy', 'expire'))$$, 'invalid_hours');
 select pg_temp.check(pg_temp.s('update_branch', jsonb_build_object('branch', pg_temp.get('aku'), 'address', '14 Main Street, Akurana', 'phone', '+94 81 237 4410',
   'opensAt', '08:30', 'closesAt', '21:00', 'window', 25, 'accepting', true, 'latePolicy', 'moveback')) @> '{"window":25,"latePolicy":"moveback","opensAt":"08:30"}', 'branch updated');
-select pg_temp.put('nb', pg_temp.s('add_branch', jsonb_build_object('name', 'Katugastota North', 'address', '5 Lake Road, Katugastota', 'phone', '+94 81 222 3333'))::text);
+select pg_temp.fails($$select pg_temp.s('add_branch', jsonb_build_object('name', 'Katugastota North', 'address', '5 Lake Road, Katugastota', 'phone', '+94 81 222 3333'))$$, 'invalid_location');
+select pg_temp.put('nb', pg_temp.s('add_branch', jsonb_build_object('name', 'Katugastota North', 'address', '5 Lake Road, Katugastota', 'phone', '+94 81 222 3333', 'latitude', 7.3271, 'longitude', 80.6229))::text);
+select pg_temp.check(pg_temp.get('nb')::jsonb @> '{"latitude":7.327100,"longitude":80.622900}', 'new branch pinned');
+select pg_temp.check(pg_temp.s('update_branch', jsonb_build_object('branch', pg_temp.get('aku'), 'address', '14 Main Street, Akurana', 'phone', '+94 81 237 4410',
+  'opensAt', '08:30', 'closesAt', '21:00', 'window', 25, 'accepting', true, 'latePolicy', 'moveback', 'latitude', 7.37, 'longitude', 80.62)) @> '{"latitude":7.370000}', 'pin moved');
 select pg_temp.check(pg_temp.get('nb')::jsonb @> '{"status":"active","name":"Katugastota North Branch","slug":"royal-salon-katugastota-north"}', 'new branch is live at once');
 select pg_temp.check(jsonb_array_length(public.groomio_salons()) = 12, 'new branch listed for customers');
 select pg_temp.put('sv', pg_temp.s('save_service', jsonb_build_object('name', 'Hot towel shave', 'minutes', 20, 'price', 700))::text);

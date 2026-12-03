@@ -8,7 +8,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   timeout: 45000,
   // Local runs use Microsoft Edge (Chrome is unreliable on this machine); CI keeps its bundled Chromium.
-  use: { baseURL: 'http://127.0.0.1:8085', viewport: { width: 393, height: 852 }, trace: 'retain-on-failure', ...(process.env.CI ? {} : { channel: 'msedge' }) },
+  // A fixed device location (Colombo 05) for the salon map picker.
+  use: { baseURL: 'http://127.0.0.1:8085', viewport: { width: 393, height: 852 }, trace: 'retain-on-failure', geolocation: { latitude: 6.8935, longitude: 79.8572 }, permissions: ['geolocation'], ...(process.env.CI ? {} : { channel: 'msedge' }) },
   webServer: {
     command: 'node ../../node_modules/expo/bin/cli start --web --port 8085',
     url: 'http://127.0.0.1:8085',

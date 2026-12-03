@@ -14,7 +14,7 @@ async function tour(page: Page, width: number) {
     clips.push(...await clippedElements(page, name));
     if (shots && width === 393) await page.screenshot({ path: `../../.artifacts/review/ours/business-${name}.png`, fullPage: false });
   };
-  const close = () => page.getByRole('button', { name: 'Close' }).last().click();
+  const close = () => page.getByRole('button', { name: 'Close', exact: true }).last().click();
   const world = createWorld();
   const kasun = world.customer.join({ name: 'Kasun Perera Wickramasinghe', style: true, notes: 'Please keep the top longer and use scissors only on the sides.' });
   world.customer.join({ name: 'Ayesha', branch: 'kandy' });
@@ -25,14 +25,22 @@ async function tour(page: Page, width: number) {
   await at('01-sign-in');
   await page.getByRole('button', { name: 'Forgot password?' }).click(); await at('02-forgot-sheet'); await close();
   await page.getByRole('button', { name: 'Create your staff account' }).click(); await at('03-create-account-sheet'); await close();
-  await page.getByRole('button', { name: 'Register Your Salon' }).click(); await at('04-register-owner');
-  await vl(page, 'Owner name').fill('Nadeesha Perera'); await vl(page, 'Contact number', { exact: true }).fill('+94 77 123 4567');
-  await vl(page, 'Email address').fill('nadeesha@example.invalid'); await vl(page, 'Create password').fill('Shine password 1'); await vl(page, 'Confirm password').fill('Shine password 1');
-  await page.getByRole('button', { name: 'Continue' }).click(); await at('05-register-salon');
-  await vl(page, 'Salon name', { exact: true }).fill('Shine Studio'); await vl(page, 'Salon contact number').fill('+94 11 250 1234'); await vl(page, 'Address', { exact: true }).fill('22 Havelock Road, Colombo 05');
-  await page.getByRole('button', { name: 'Continue' }).click(); await at('06-register-services');
-  await page.getByRole('button', { name: 'Continue' }).click(); await at('07-register-staff');
-  await page.goto('/'); await expect(page.getByRole('heading', { name: 'Run your salon with Groomio' })).toBeVisible();
+  await page.getByRole('button', { name: 'Register Your Salon' }).click(); await at('04-sign-up');
+  await page.getByRole('button', { name: 'Create account' }).click(); await at('05-sign-up-errors');
+  await vl(page, 'Your name').fill('Nadeesha Perera Wickramasinghe'); await vl(page, 'Mobile number').fill('077 123 4567');
+  await vl(page, 'Business name').fill('Shine Studio and Beauty Lounge'); await vl(page, 'Email address').fill('nadeesha@example.invalid');
+  await vl(page, 'Create password').fill('Shine password 1'); await vl(page, 'Confirm password').fill('Shine password 1');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible(); await at('06-new-owner-dashboard');
+  await page.getByRole('tab', { name: 'Queue' }).click(); await at('07-no-salon-yet');
+  await page.getByRole('tab', { name: 'Dashboard' }).click();
+  await page.getByRole('button', { name: 'Add salon' }).click(); await at('08-add-salon-sheet');
+  await page.getByRole('button', { name: /Salon location: pin it on the map/ }).click();
+  await expect(page.getByRole('button', { name: 'Use my current location' })).toBeEnabled(); await at('09-map-picker');
+  await page.getByRole('button', { name: 'Confirm location' }).click(); await at('10-add-salon-pinned');
+  await close();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page.getByRole('heading', { name: 'Run your salon with Groomio' })).toBeVisible();
   const signIn = async (who: Who) => {
     await page.getByLabel('Email address', { exact: true }).fill(USERS[who].email);
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
@@ -42,8 +50,8 @@ async function tour(page: Page, width: number) {
   const logOut = () => page.getByRole('button', { name: 'Log out' }).click();
 
   await signIn('owner');
-  await at('10-owner-dashboard');
-  await page.getByRole('button', { name: 'Branch selector: All branches' }).click(); await at('11-branch-picker'); await close();
+  await at('11-owner-dashboard');
+  await page.getByRole('button', { name: 'Branch selector: All branches' }).click(); await at('11b-branch-picker'); await close();
   await page.getByRole('tab', { name: 'Queue' }).click(); await at('12-owner-queue');
   await page.getByRole('button', { name: 'Add walk-in' }).click(); await at('13-walkin-sheet'); await close();
   await page.getByRole('tab', { name: 'Branches' }).click(); await at('14-branches');

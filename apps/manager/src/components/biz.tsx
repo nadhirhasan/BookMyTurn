@@ -123,6 +123,21 @@ export function Picker<T extends string>({ label, value, options, onChange, styl
   </View>;
 }
 
+/** Opening and closing times in half hours, 05:00 to 23:30. */
+const SLOTS = Array.from({ length: 38 }, (_, i) => { const m = 300 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${m % 60 ? '30' : '00'}`; });
+const clock = (t: string) => { const [h, m] = t.split(':').map(Number); return `${((h! + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h! < 12 ? 'AM' : 'PM'}`; };
+export function TimeField({ label, value, onChange, style }: { label: string; value: string; onChange: (v: string) => void; style?: StyleProp<ViewStyle> }) {
+  const options = (SLOTS.includes(value) ? SLOTS : [...SLOTS, value].sort()).map(t => ({ value: t, label: `${t}  ·  ${clock(t)}` }));
+  return <Picker style={style} label={label} value={value} options={options} onChange={onChange}/>;
+}
+/** Opens and Closes side by side; closing must be after opening. */
+export function HoursFields({ opensAt, closesAt, onChange }: { opensAt: string; closesAt: string; onChange: (v: { opensAt: string; closesAt: string }) => void }) {
+  return <View style={{ flexDirection: 'row', gap: 10 }}>
+    <TimeField style={{ flex: 1 }} label="Opens" value={opensAt} onChange={v => onChange({ opensAt: v, closesAt })}/>
+    <TimeField style={{ flex: 1 }} label="Closes" value={closesAt} onChange={v => onChange({ opensAt, closesAt: v })}/>
+  </View>;
+}
+
 export function CodeTag({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
   return <Text style={[b.code, style]}>{children}</Text>;
 }

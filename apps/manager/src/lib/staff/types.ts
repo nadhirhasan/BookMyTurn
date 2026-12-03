@@ -16,6 +16,7 @@ export type Branch = {
   id: string; slug: string; name: string; short: string; salon: string; area: string; address: string; phone: string;
   status: 'active' | 'pending' | 'suspended'; accepting: boolean; open: boolean; opensAt: string; closesAt: string;
   window: number; latePolicy: 'expire' | 'moveback'; verifyLockedMinutes: number;
+  latitude: number | null; longitude: number | null;
   services: { id: string; name: string; price: number }[];
 };
 
