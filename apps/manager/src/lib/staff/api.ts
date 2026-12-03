@@ -33,6 +33,15 @@ const MESSAGES: Record<string, string> = {
   invalid_hours: 'Check the opening hours and arrival deadline. Closing must be after opening.',
   invalid_minutes: 'Enter the service time in minutes (5 to 240).',
   service_exists: 'A service with that name already exists.',
+  invalid_owner_name: 'Enter your name.',
+  invalid_salon_name: 'Enter the salon name.',
+  invalid_branch_name: 'Enter a name for each branch.',
+  invalid_service_name: 'Give each service a name.',
+  invalid_services: 'Add your services and starting prices.',
+  invalid_map: 'Enter a Google Maps link starting with https://, or leave it empty.',
+  no_service: 'Turn on at least one service and set its starting price.',
+  no_barber: 'Add at least one barber so customers can join your queue.',
+  duplicate_email: 'Each staff member needs a different email address.',
   invalid_request: 'Something was not right with that request. Please try again.',
 };
 
@@ -94,5 +103,15 @@ export const staffApi = {
   toggleService: (branch: string, service: string) => call<ServiceRow[]>('toggle_service', { branch, service }),
   addServiceToBranch: (branch: string, service: string) => call<ServiceRow[]>('add_service_to_branch', { branch, service }),
 };
+
+export type Registration = {
+  owner: { name: string; phone: string };
+  salon: { name: string; branch: string; phone: string; address: string; mapUrl: string; opensAt: string; closesAt: string; description: string };
+  services: { code?: string; name: string; icon: string; minutes: number; price: number; enabled: boolean; hair?: boolean }[];
+  staff: { name: string; role: 'manager' | 'receptionist' | 'barber'; email: string; specialty?: string }[];
+  branches: { name: string; address: string; phone: string; opensAt: string; closesAt: string }[];
+};
+/** Creates the owner's business, salons, services and staff invitations; live at once. */
+export const registerSalon = (data: Registration) => rpc<Me>('groomio_register', { p_data: data });
 
 export const staffAuth = createAuth(getSupabaseClient, 'Sign-in is unavailable on this build.');

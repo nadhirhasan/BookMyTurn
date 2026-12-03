@@ -14,8 +14,7 @@ export default function BusinessHome() {
   const pending = me.role === 'owner' ? (board?.branches ?? []).filter(b => b.status !== 'active') : [];
   const Body = { dash: DashboardTab, queue: QueueTab, team: TeamTab, assist: AssistTab, my: MyQueueTab, serve: ServeTab, branches: BranchesTab, staff: StaffTab, services: ServicesTab }[tab];
   return <Page>
-    {me.business.status === 'pending' && <Note glyph="alert">Your salon is waiting for Groomio approval. Customers cannot see it yet.</Note>}
-    {pending.length > 0 && <Note glyph="alert"><Text style={[type.small, { fontWeight: '700' }]}>Waiting for platform approval:</Text> {pending.map(b => b.salon).join(', ')}. Customers cannot see {pending.length > 1 ? 'these salons' : 'this salon'} yet.</Note>}
+    {pending.length > 0 && <Note glyph="alert"><Text style={[type.small, { fontWeight: '700' }]}>Not shown to customers:</Text> {pending.map(b => b.salon).join(', ')} {pending.length > 1 ? 'are' : 'is'} suspended.</Note>}
     <Body/>
   </Page>;
 }

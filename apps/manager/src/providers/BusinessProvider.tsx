@@ -15,7 +15,11 @@ export const TABS: Record<Me['role'], { key: Tab; icon: 'home' | 'list' | 'users
 };
 
 type Ctx = {
-  mode: 'loading' | 'signin' | 'notstaff' | 'inside' | 'unconfigured' | 'error';
+  mode: 'loading' | 'signin' | 'notstaff' | 'inside' | 'unconfigured' | 'error' | 'register';
+  /** Keeps the registration wizard on screen while its account and salon are being created. */
+  setRegistering: (on: boolean) => void;
+  /** Opens the business the owner has just registered, without a reload. */
+  finishRegistration: (me: Me) => void;
   me: Me | null; email: string | null; loadError: string | null; retry: () => void;
   tab: Tab; setTab: (t: Tab) => void;
   sel: string; setSel: (branch: string) => void;
@@ -48,10 +52,21 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const [boardState, setBoardState] = useState<{ key: string; board: Board | null; error: string | null; skew: number } | null>(null);
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const refreshRef = useRef<() => Promise<void>>(async () => {});
+  const [registering, setRegistering] = useState(false);
+  const [adopt, setAdopt] = useState<Me | null>(null);
+  const registeringRef = useRef(false);
+  useEffect(() => { registeringRef.current = registering; }, [registering]);
+  // Once the new account's session is in place, open the business it just registered.
+  useEffect(() => {
+    if (!adopt || !userId) return;
+    const t = setTimeout(() => { setStored({ uid: userId, me: adopt, error: null }); setTabState({ uid: userId, tab: null, sel: 'all' }); setAdopt(null); setRegistering(false); }, 0);
+    return () => clearTimeout(t);
+  }, [adopt, userId]);
 
   const me = stored && stored.uid === userId ? stored.me : null;
   const loadError = stored && stored.uid === userId ? stored.error : null;
   const mode: Ctx['mode'] = session.status === 'unconfigured' ? 'unconfigured'
+    : registering ? 'register'
     : session.status === 'loading' ? 'loading'
       : !userId ? 'signin'
         : !stored || stored.uid !== userId ? 'loading'
@@ -60,6 +75,8 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   // Who is signed in, and as which staff member.
   useEffect(() => {
     if (!userId) return;
+    // The registration wizard hands over the new business itself.
+    if (registeringRef.current) return;
     let live = true;
     setActingStaff(want);
     void staffApi.me().then(r => {
@@ -134,7 +151,8 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const board = boardState?.key === boardKey ? boardState.board : null;
   const myStatus = (me && board?.barbers.find(x => x.id === me.staffId)?.status) ?? me?.status ?? 'available';
   const value: Ctx = {
-    mode, me, email: session.session?.user.email ?? null, loadError, retry: () => setNonce(n => n + 1),
+    mode, me, email: session.session?.user.email ?? null, loadError, retry: () => setNonce(n => n + 1), setRegistering,
+    finishRegistration: m => { setActingStaff(m.staffId); setAdopt(m); },
     tab, setTab, sel, setSel,
     board, boardError: boardState?.key === boardKey ? boardState.error : null, refreshBoard, skew: boardState?.skew ?? 0, myStatus,
     run, styleById, signOut,

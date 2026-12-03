@@ -27,6 +27,8 @@ function Routes() {
   return <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: palette.bg } }}>
     <Stack.Protected guard={mode === 'signin'}><Stack.Screen name="sign-in"/></Stack.Protected>
     <Stack.Protected guard={mode === 'notstaff' || mode === 'error'}><Stack.Screen name="not-staff"/></Stack.Protected>
+    {/* Listed after sign-in and not-staff, so those stay the screens each mode opens on. */}
+    <Stack.Protected guard={mode === 'signin' || mode === 'notstaff' || mode === 'register'}><Stack.Screen name="register"/></Stack.Protected>
     <Stack.Protected guard={mode === 'inside'}><Stack.Screen name="index"/></Stack.Protected>
   </Stack>;
 }

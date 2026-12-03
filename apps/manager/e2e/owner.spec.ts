@@ -42,7 +42,7 @@ test('the manager overview shows only their branch', async ({ page }) => {
   await expect(vt(page, 'Ayesha')).toBeHidden();
 });
 
-test('owner edits a branch and adds one that waits for approval', async ({ page }) => {
+test('owner edits a branch and adds one that is live at once', async ({ page }) => {
   const world = createWorld();
   await signIn(page, 'owner', world);
   await page.getByRole('tab', { name: 'Branches' }).click();
@@ -69,9 +69,9 @@ test('owner edits a branch and adds one that waits for approval', async ({ page 
   await vl(page, 'Address').fill('5 Lake Road, Katugastota');
   await vl(page, 'Contact number').fill('+94 81 222 3333');
   await page.getByRole('button', { name: 'Add branch' }).last().click();
-  await expect(vt(page, 'Katugastota Branch added. It will appear to customers after approval.')).toBeVisible();
-  await expect(page.getByTestId('branch-royal-salon-katugastota')).toContainText('Pending approval');
-  await expect(vt(page, /Waiting for platform approval:.*Royal Salon — Katugastota/)).toBeVisible();
+  await expect(vt(page, 'Katugastota Branch added. Customers can find it now.')).toBeVisible();
+  await expect(page.getByTestId('branch-royal-salon-katugastota')).toContainText('Open');
+  await expect(page.getByTestId('branch-royal-salon-katugastota')).not.toContainText('Not listed');
 });
 
 test('owner adds, edits and transfers staff', async ({ page }) => {

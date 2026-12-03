@@ -117,7 +117,7 @@ export function BranchesTab() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <Text style={[type.h3, { flex: 1 }]}>{br.name}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          {br.status !== 'active' && <Pill tone="warn" label={br.status === 'pending' ? 'Pending approval' : br.status}/>}
+          {br.status !== 'active' && <Pill tone="warn" label={br.status === 'suspended' ? 'Suspended' : 'Not listed'}/>}
           <Pill tone={br.open ? 'ok' : 'grey'} label={br.open ? 'Open' : 'Closed'}/>
         </View>
       </View>
@@ -173,7 +173,7 @@ function AddBranchSheet({ onClose }: { onClose: () => void }) {
   const save = async () => {
     if (!f.name.trim() || !f.address.trim() || !f.phone.trim()) { setError('Enter the branch name, address and contact number.'); return; }
     if (!TIME.test(f.opensAt) || !TIME.test(f.closesAt)) { setError('Enter the hours as HH:MM, for example 09:00.'); return; }
-    const r = await run(() => staffApi.addBranch(f), x => `${x.name} added${x.status === 'pending' ? '. It will appear to customers after approval.' : '.'}`);
+    const r = await run(() => staffApi.addBranch(f), x => `${x.name} added. Customers can find it now.`);
     if (r) onClose();
   };
   return <Sheet visible title="Add branch" onClose={onClose} footer={<Btn block label="Add branch" onPress={() => void save()}/>}>

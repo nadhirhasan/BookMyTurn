@@ -1,4 +1,5 @@
 // Signed in, but the account is not linked to a salon (or the salon could not be loaded).
+import { router } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, Card } from '@customer/components/kit';
@@ -15,8 +16,9 @@ export default function NotStaff() {
       <IconTile name={failed ? 'alert' : 'building'}/>
       <Text accessibilityRole="header" style={[type.section, { textAlign: 'center' }]}>{failed ? 'Could not load your salon' : 'Not linked to a salon yet'}</Text>
       <Text style={[type.small, { textAlign: 'center' }]}>{failed ? loadError
-        : `${email ?? 'This account'} is not on any salon's staff list. Ask the salon owner to add this email address in ${brand.business} → Staff, then try again.`}</Text>
+        : `${email ?? 'This account'} is not on any salon's staff list. If you work at a salon, ask the owner to add this email address in ${brand.business} → Staff, then try again. If you own a salon, register it.`}</Text>
       <Btn label="Try again" onPress={retry}/>
+      {!failed && <Btn variant="ghost" glyph="building" label="Register your salon" onPress={() => router.push('/register')}/>}
       <Btn variant="soft" glyph="logout" label="Sign out" onPress={() => void signOut()}/>
     </Card>
   </ScrollView></KeyboardAvoidingView>;

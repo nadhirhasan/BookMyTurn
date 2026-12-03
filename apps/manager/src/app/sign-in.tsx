@@ -1,4 +1,5 @@
 // Business sign-in (prototype bizAuth, live mode). Staff accounts are added by the salon owner.
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +27,7 @@ export default function SignIn() {
     <Gradient from={palette.tealDark} to={palette.teal} radius={22} style={{ padding: 20, gap: 6 }}>
       <Text style={[type.eyebrow, { color: '#fff', opacity: 0.8 }]}><Text style={{ textTransform: 'none', letterSpacing: 0 }}>{brand.name}</Text> · Business app</Text>
       <Text accessibilityRole="header" style={type.hero}>Run your salon with {brand.name}</Text>
-      <Text style={{ color: colors.onBrandMuted, fontSize: 13, lineHeight: 19 }}>Sign in to manage your queue, barbers, services and branches.</Text>
+      <Text style={{ color: colors.onBrandMuted, fontSize: 13, lineHeight: 19 }}>Sign in, or register your salon to start receiving customers.</Text>
     </Gradient>
     <Card style={{ gap: 14 }}>
       <Field label="Email address" value={id} onChangeText={setId} autoCapitalize="none" keyboardType="email-address" autoComplete="username" textContentType="username"/>
@@ -42,9 +43,12 @@ export default function SignIn() {
       <Text style={type.caption}>If your salon owner added your email address, create your own {brand.name} password here. Your account opens your salon automatically.</Text>
       <Btn variant="ghost" glyph="user" label="Create your staff account" onPress={() => setJoining(true)} style={{ alignSelf: 'flex-start' }}/>
     </Card>
-    <Card flat style={{ gap: 4 }}>
-      <Text style={type.label}>New to {brand.name}?</Text>
-      <Text style={type.caption}>Salon registration opens in a coming update. Until then, the {brand.name} team sets up new salons.</Text>
+    <Card flat style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+      <View style={{ flexGrow: 1, flexBasis: 180, gap: 2 }}>
+        <Text style={type.label}>New to {brand.name}?</Text>
+        <Text style={type.caption}>Set up your salon in six guided steps.</Text>
+      </View>
+      <Btn label="Register Your Salon" onPress={() => router.push('/register')}/>
     </Card>
     <Note glyph="shield">Staff accounts are added by the salon owner. Create your own {brand.name} password with the email your owner added, then sign in here. {brand.name} never asks for your Gmail or other account passwords.</Note>
     <ForgotPassword step={forgot} setStep={setForgot} initial={id}/>

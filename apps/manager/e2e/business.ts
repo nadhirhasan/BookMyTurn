@@ -17,7 +17,7 @@ export const USERS = {
 export type Who = keyof typeof USERS;
 
 type Status = 'available' | 'break' | 'offline';
-type Staff = { id: string; name: string; role: 'owner' | 'manager' | 'receptionist' | 'barber'; specialty: string; status: Status; branch: string | null; email: string | null; user: string | null };
+type Staff = { id: string; name: string; role: 'owner' | 'manager' | 'receptionist' | 'barber'; specialty: string; status: Status; branch: string | null; email: string | null; user: string | null; biz?: string };
 type Entry = Record<string, any>;
 
 export function createWorld() {
@@ -45,6 +45,11 @@ export function createWorld() {
     categories: [{ id: '04_Taper_and_Fade', name: 'Taper and Fade' }],
     styles: [{ id: 'taper-mid-taper-fade', category: '04_Taper_and_Fade', name: 'Mid Taper Fade', description: 'Short sides that blend into a longer top.', how: 'Blow-dry forward, finish with matte paste.', thumb: 'mtf-thumb.jpg', images: [{ label: 'Front', path: 'mtf-front.jpg' }, { label: 'Side', path: 'mtf-side.jpg' }] }],
   };
+  const ROYAL = uid(50);
+  const businesses: { id: string; name: string; demo: boolean }[] = [{ id: ROYAL, name: 'Royal Salon', demo: true }];
+  const bizOf = (x: { biz?: string }) => x.biz ?? ROYAL;
+  const bizName = (id: string) => businesses.find(z => z.id === id)?.name ?? 'Royal Salon';
+  const extraUsers: { id: string; email: string }[] = [];
   const entries: Entry[] = [];
   const events: { entry: string; kind: string; by: string; amount: number | null; note: string; at: string }[] = [];
   const notifications: { entry: string; message: string; kind: string }[] = [];
@@ -62,7 +67,7 @@ export function createWorld() {
   const branch = (id: string) => branches.find(b => b.id === id) ?? fail('not_found');
   const actor = (d: any) => {
     if (!signedIn) fail('sign_in_required');
-    const email = Object.values(USERS).find(u => u.id === signedIn)!.email;
+    const email = [...Object.values(USERS), ...extraUsers].find(u => u.id === signedIn)!.email;
     for (const s of staff) if (!s.user && s.email === email) s.user = signedIn;
     const mine = staff.filter(s => s.user === signedIn).sort((a, b) => Number(b.role === 'owner') - Number(a.role === 'owner'));
     const a = (d.staff ? mine.find(s => s.id === d.staff) : mine[0]) ?? fail('not_staff');
@@ -74,7 +79,7 @@ export function createWorld() {
     barber: ['serve', 'walkin', 'arrive', 'absent'],
   };
   const can = (a: Staff, p: string) => a.role === 'owner' || (PERMS[a.role] ?? []).includes(p);
-  const scope = (a: Staff) => a.role === 'owner' ? branches.map(b => b.id) : [a.branch!];
+  const scope = (a: Staff) => a.role === 'owner' ? branches.filter(b => bizOf(b) === bizOf(a)).map(b => b.id) : [a.branch!];
   const inScope = (a: Staff, id: string, p: string) => { if (!can(a, p)) fail('not_allowed'); if (!scope(a).includes(id)) fail('not_found'); return branch(id); };
   const entryFor = (a: Staff, id: string, p: string) => {
     if (!can(a, p)) fail('not_allowed');
@@ -83,7 +88,7 @@ export function createWorld() {
     return e;
   };
   const statusName = (s: Status) => s === 'offline' ? 'off' : s;
-  const salonName = (b: Record<string, any>) => `Royal Salon — ${b.name.replace(/ Branch$/, '')}`;
+  const salonName = (b: Record<string, any>) => `${bizName(bizOf(b))} — ${b.name.replace(/ Branch$/, '')}`;
   const branchJson = (b: Record<string, any>) => ({
     id: b.id, slug: b.slug, name: b.name, short: b.name.replace(/ Branch$/, ''), salon: salonName(b), area: b.area, address: b.address, phone: b.phone,
     status: b.status, accepting: b.accepting, open: b.status === 'active' && b.accepting, opensAt: b.opensAt, closesAt: b.closesAt, window: b.window, latePolicy: b.latePolicy,
@@ -110,9 +115,9 @@ export function createWorld() {
   };
   const meJson = (a: Staff) => ({
     staff: true, staffId: a.id, role: a.role, name: a.name, status: statusName(a.status), specialty: a.specialty,
-    business: { id: uid(50), name: 'Royal Salon', status: 'active', demo: true, commission: 30 },
+    business: { id: bizOf(a), name: bizName(bizOf(a)), status: 'active', demo: businesses.find(z => z.id === bizOf(a))?.demo ?? false, commission: 30 },
     branch: a.branch ? { id: a.branch, name: branch(a.branch).name, short: branch(a.branch).name.replace(/ Branch$/, '') } : null,
-    memberships: staff.filter(s => s.user === signedIn).map(s => ({ staffId: s.id, role: s.role, business: 'Royal Salon', branch: s.branch ? branch(s.branch).name : null })),
+    memberships: staff.filter(s => s.user === signedIn).map(s => ({ staffId: s.id, role: s.role, business: bizName(bizOf(s)), branch: s.branch ? branch(s.branch).name : null })),
   });
   const pick = (a: Staff, d: any) => { const all = scope(a); return d.branch && all.includes(d.branch) ? [d.branch] : all; };
   const board = (a: Staff, d: any) => {
@@ -259,7 +264,7 @@ export function createWorld() {
         const st: Status = d.status === 'off' ? 'offline' : d.status === 'break' ? 'break' : 'available';
         const email = (d.email ?? '').trim().toLowerCase() || null;
         if (email && staff.some(s => s.email === email && s.id !== d.id)) throw Object.assign(new Error('duplicate key value violates unique constraint "staff_email_idx"'), { pg: '23505' });
-        if (!d.id) { inScope(a, d.branch, 'team'); staff.push({ id: uid(++n), name: d.name.trim(), role: d.role, specialty: d.specialty ?? '', status: st, branch: d.branch, email, user: null }); }
+        if (!d.id) { inScope(a, d.branch, 'team'); staff.push({ id: uid(++n), name: d.name.trim(), role: d.role, specialty: d.specialty ?? '', status: st, branch: d.branch, email, user: null, biz: bizOf(a) }); }
         else { const t = staff.find(s => s.id === d.id) ?? fail('not_found'); Object.assign(t, { name: d.name.trim(), role: d.role, specialty: d.specialty ?? '', status: st, email: t.user ? t.email : email }); }
         return staffList(a);
       }
@@ -284,7 +289,7 @@ export function createWorld() {
         if (a.role !== 'owner') fail('not_allowed');
         if (!/^\+?[0-9 ]{7,20}$/.test(d.phone ?? '')) fail('invalid_phone');
         const name = /branch$/i.test(d.name) ? d.name : `${d.name} Branch`;
-        const b = { id: uid(++n), slug: `royal-salon-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, area: d.name, address: d.address, phone: d.phone, status: 'pending', accepting: true, opensAt: d.opensAt, closesAt: d.closesAt, window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0 };
+        const b = { id: uid(++n), biz: bizOf(a), slug: `royal-salon-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, area: d.name, address: d.address, phone: d.phone, status: 'active', accepting: true, opensAt: d.opensAt, closesAt: d.closesAt, window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0 };
         branches.push(b);
         for (const v of svc) { const p = prices[v.id]?.[AKU]; if (p) prices[v.id]![b.id] = { ...p }; }
         return branchJson(b);
@@ -304,7 +309,32 @@ export function createWorld() {
       default: return fail('invalid_request');
     }
   }
-  const staffList = (a: Staff) => staff.filter(s => s.role !== 'owner').map(s => ({ id: s.id, name: s.name, role: s.role, specialty: s.specialty, status: statusName(s.status), branchId: s.branch, email: s.email, linked: !!s.user, self: s.id === a.id }));
+  // Salon registration: the business, its owner, salons, services and staff, live at once.
+  function register(d: any) {
+    calls.push({ action: 'register', data: d });
+    if (!signedIn) fail('sign_in_required');
+    if (!(d.services ?? []).some((v: any) => v.enabled && v.price > 0)) fail('no_service');
+    if (!(d.staff ?? []).some((p: any) => p.role === 'barber')) fail('no_barber');
+    const z = { id: uid(++n), name: d.salon.name, demo: false };
+    businesses.push(z);
+    const email = [...Object.values(USERS), ...extraUsers].find(u => u.id === signedIn)!.email;
+    const owner: Staff = { id: uid(++n), name: d.owner.name, role: 'owner', specialty: '', status: 'available', branch: null, email, user: signedIn, biz: z.id };
+    staff.push(owner);
+    const made = [{ name: d.salon.branch || 'Main', address: d.salon.address, phone: d.salon.phone, opensAt: d.salon.opensAt, closesAt: d.salon.closesAt }, ...(d.branches ?? [])].map((x: any) => {
+      const b = { id: uid(++n), biz: z.id, slug: `${z.name} ${x.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: /branch$/i.test(x.name) ? x.name : `${x.name} Branch`, area: x.name, address: x.address, phone: x.phone,
+        status: 'active', accepting: true, opensAt: x.opensAt, closesAt: x.closesAt, window: 20, latePolicy: 'expire', fails: 0, lockedUntil: 0 };
+      branches.push(b);
+      return b;
+    });
+    for (const v of d.services) {
+      const id = uid(++n);
+      svc.push({ id, name: v.name, minutes: v.minutes });
+      prices[id] = Object.fromEntries(made.map(b => [b.id, { price: v.price, enabled: v.enabled }]));
+    }
+    for (const p of d.staff) staff.push({ id: uid(++n), name: p.name, role: p.role, specialty: p.specialty ?? '', status: 'available', branch: made[0]!.id, email: p.email || null, user: null, biz: z.id });
+    return meJson(owner);
+  }
+  const staffList = (a: Staff) => staff.filter(s => s.role !== 'owner' && bizOf(s) === bizOf(a)).map(s => ({ id: s.id, name: s.name, role: s.role, specialty: s.specialty, status: statusName(s.status), branchId: s.branch, email: s.email, linked: !!s.user, self: s.id === a.id }));
   const servicesJson = () => svc.map(v => ({ id: v.id, name: v.name, minutes: v.minutes, branches: prices[v.id] ?? {} }));
 
   // What customers do in the Customer app.
@@ -316,7 +346,7 @@ export function createWorld() {
   };
 
   return {
-    staff, entries, branches, calls, notifications, sales, customer, AKU, KANDY,
+    staff, entries, branches, businesses, calls, notifications, sales, customer, AKU, KANDY,
     get signedIn() { return signedIn; },
     async install(page: Page) {
       await page.route('**/rest/v1/rpc/**', async route => {
@@ -326,6 +356,7 @@ export function createWorld() {
         const body = route.request().postDataJSON() ?? {};
         try {
           if (name === 'groomio_hairstyles') return route.fulfill({ json: catalogue });
+          if (name === 'groomio_register') return route.fulfill({ json: register(body.p_data ?? {}) });
           expect(name).toBe('groomio_staff');
           return route.fulfill({ json: staffAction(body.p_action, body.p_data ?? {}) });
         } catch (e) {
@@ -339,7 +370,7 @@ export function createWorld() {
         expect(new URL(route.request().url()).host).toBe('example.supabase.co');
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204 });
         const path = new URL(route.request().url()).pathname;
-        const who = Object.values(USERS).find(u => u.id === signedIn);
+        const who = [...Object.values(USERS), ...extraUsers].find(u => u.id === signedIn);
         const userOf = (u: { id: string; email: string }) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: '2026-12-01T00:00:00Z', created_at: '2026-12-01T00:00:00Z',
           app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [], is_anonymous: false });
         const sessionOf = (u: { id: string; email: string }) => {
@@ -351,8 +382,8 @@ export function createWorld() {
         if (path.endsWith('/recover')) return route.fulfill({ json: {} });
         if (path.endsWith('/signup')) {
           const b = route.request().postDataJSON();
-          const u = Object.values(USERS).find(x => x.email === b.email);
-          if (!u) return route.fulfill({ status: 400, json: { code: 'validation_failed', msg: 'Unexpected test email' } });
+          if (extraUsers.some(x => x.email === b.email)) return route.fulfill({ status: 422, json: { code: 'user_already_exists', msg: 'User already registered' } });
+          const u = Object.values(USERS).find(x => x.email === b.email) ?? (() => { const x = { id: uid(++n), email: b.email as string }; extraUsers.push(x); return x; })();
           signedIn = u.id;
           return route.fulfill({ json: sessionOf(u) });
         }
