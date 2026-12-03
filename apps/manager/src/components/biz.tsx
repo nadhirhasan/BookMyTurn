@@ -34,10 +34,17 @@ export function Page({ children }: { children: ReactNode }) {
   </KeyboardAvoidingView>;
 }
 
+/** `.demo-pill`: the outlined DEMO badge for sample businesses. */
+export function DemoPill() {
+  return <View accessibilityLabel="Sample data only" style={{ borderWidth: 1.5, borderColor: palette.teal, borderRadius: 99, paddingHorizontal: 7, paddingVertical: 1 }}>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 9.5, lineHeight: 13, letterSpacing: 1.1, color: palette.tealDark }}>DEMO</Text>
+  </View>;
+}
+
 export function RolePill({ role, admin = false }: { role: Role; admin?: boolean }) {
   const bg = admin ? palette.teal : role === 'manager' ? palette.steel : role === 'receptionist' ? '#7a8f99' : role === 'barber' ? palette.tealDark : palette.teal;
   return <View style={{ alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: bg }}>
-    <Text style={{ fontFamily: fonts.extrabold, fontSize: 10.5, lineHeight: 14, letterSpacing: 0.63, textTransform: 'uppercase', color: '#fff' }}>{admin ? 'Platform admin' : ROLE_LABEL[role]}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 10.5, lineHeight: 14, letterSpacing: 0.63, textTransform: 'uppercase', color: '#fff' }}>{admin ? 'Platform admin' : ROLE_LABEL[role]}</Text>
   </View>;
 }
 
@@ -50,17 +57,20 @@ function BizHeader() {
   return <Card style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 12 }}>
     <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center' }}><Icon name="building" size="lg" color="#fff"/></View>
     <View style={{ flex: 1, minWidth: 150 }}>
-      <Text style={type.eyebrow}>{brand.name} · Business app{me.business.demo ? ' · Demo' : ''}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+        <Text style={type.eyebrow}><Text style={{ textTransform: 'none', letterSpacing: 0 }}>{brand.name}</Text> · Business app</Text>
+        {me.business.demo && <DemoPill/>}
+      </View>
       <Text accessibilityRole="header" style={[type.title, { fontSize: 19, lineHeight: 24 }]}>{me.business.name}</Text>
     </View>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, flexShrink: 1, maxWidth: '100%' }}>
       {me.role === 'owner' && branches.length > 0
         ? <Pressable accessibilityRole="button" accessibilityLabel={`Branch selector: ${current ? current.name : 'All branches'}`} onPress={() => setPicking(true)} style={b.select}>
           <Text style={b.selectText}>{current ? current.name : 'All branches'}</Text><Text style={{ color: palette.steel, fontSize: 11 }}>▾</Text>
         </Pressable>
         : me.branch && <Pill label={me.branch.name}/>}
       <View style={{ alignItems: 'flex-end', gap: 3 }}>
-        <Text style={{ fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, color: palette.text }}>{me.name}</Text>
+        <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, color: palette.text }}>{me.name}</Text>
         <RolePill role={me.role}/>
       </View>
       <Btn label="Log out" glyph="logout" variant="soft" size="sm" onPress={() => void signOut()}/>
@@ -93,7 +103,7 @@ function TabBar() {
 export function Option({ label, sub, on, onPress, disabled = false }: { label: string; sub?: string; on: boolean; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="radio" accessibilityState={{ checked: on, disabled }} aria-checked={on} accessibilityLabel={label} disabled={disabled} onPress={onPress}
     style={[b.option, on && { borderColor: palette.teal, backgroundColor: palette.tealLight }, disabled && { opacity: 0.5 }]}>
-    <View style={{ flex: 1 }}><Text style={{ fontFamily: fonts.bold, fontSize: 14, color: palette.text }}>{label}</Text>{sub ? <Text style={type.caption}>{sub}</Text> : null}</View>
+    <View style={{ flex: 1 }}><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, color: palette.text }}>{label}</Text>{sub ? <Text style={type.caption}>{sub}</Text> : null}</View>
     {on && <Icon name="check" size="sm" color={palette.teal}/>}
   </Pressable>;
 }
@@ -131,8 +141,8 @@ export function Grid({ cols, children, gap = 10 }: { cols: number; children: Rea
 
 export function SecHead({ title, sub, count, right }: { title: string; sub?: string; count?: number; right?: ReactNode }) {
   return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-    <View style={{ flex: 1, minWidth: 180 }}><Text accessibilityRole="header" style={type.section}>{title}</Text>{sub ? <Text style={[type.caption, { fontSize: 11 }]}>{sub}</Text> : null}</View>
-    {count != null && <View style={b.n}><Text style={{ fontFamily: fonts.extrabold, fontSize: 12, color: '#fff' }}>{count}</Text></View>}
+    <View style={right ? { flexGrow: 1, flexShrink: 1, flexBasis: 260 } : { flex: 1, minWidth: 0 }}><Text accessibilityRole="header" style={type.section}>{title}</Text>{sub ? <Text style={[type.caption, { fontSize: 11 }]}>{sub}</Text> : null}</View>
+    {count != null && <View style={b.n}><Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 12, color: '#fff' }}>{count}</Text></View>}
     {right}
   </View>;
 }
@@ -175,7 +185,7 @@ export function EntryCard({ e, showBranch, branchName, actions, now, skew }: { e
     <CodeTag>{e.token}</CodeTag>
     <View style={{ flex: 1, minWidth: 200, gap: 3 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
-        <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: palette.text }}>{e.name}</Text>
+        <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, color: palette.text }}>{e.name}</Text>
         <Pill tone={e.type === 'remote' ? 'teal' : 'grey'} label={e.type === 'remote' ? 'Remote' : 'Walk-in'}/>
         <Pill tone={e.arrived ? 'ok' : 'grey'} label={e.arrived ? 'Arrived' : 'Not arrived'}/>
         {away && <Pill tone={left < 5 * 60000 ? 'warn' : 'teal'} label={`${cdText(left)} to arrive`}/>}
@@ -184,12 +194,12 @@ export function EntryCard({ e, showBranch, branchName, actions, now, skew }: { e
       </View>
       <Text style={type.caption}>{e.service.name} · joined {fmtT(e.joinedAt)}{e.arrivedAt ? ` · arrived ${fmtT(e.arrivedAt)}` : ''} · {e.barber ? e.barber.name : 'Any barber'}</Text>
       {(e.hairstyle || e.hasPhoto) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
-        {e.hairstyle && <View style={b.stylechip}><StylePhoto style={e.hairstyle} size={30}/><Text style={{ fontFamily: fonts.bold, fontSize: 12, color: palette.tealDark }}>{e.hairstyle.name}</Text></View>}
+        {e.hairstyle && <View style={b.stylechip}><StylePhoto style={e.hairstyle} size={30}/><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12, color: palette.tealDark }}>{e.hairstyle.name}</Text></View>}
         {e.styleAlert && <Pill tone="warn" label="Style updated by customer"/>}
         {actions.viewRef && <Btn size="sm" variant="soft" glyph="eye" label="View reference photo" onPress={actions.viewRef}/>}
       </View>}
-      {!!e.notes && <Text style={[type.caption, { color: palette.text }]}><Text style={{ fontFamily: fonts.bold }}>Note:</Text> {e.notes}</Text>}
-      {e.status === 'completed' && <Text style={type.caption}>Branch start {LKR(e.price.start)} · Agreed <Text style={{ fontFamily: fonts.bold, color: palette.text }}>{LKR(e.price.agreed)}</Text> · Collected <Text style={{ fontFamily: fonts.bold, color: palette.text }}>{LKR(e.price.collected)}</Text></Text>}
+      {!!e.notes && <Text style={[type.caption, { color: palette.text }]}><Text style={{ flexShrink: 1, fontFamily: fonts.bold }}>Note:</Text> {e.notes}</Text>}
+      {e.status === 'completed' && <Text style={type.caption}>Branch start {LKR(e.price.start)} · Agreed <Text style={{ flexShrink: 1, fontFamily: fonts.bold, color: palette.text }}>{LKR(e.price.agreed)}</Text> · Collected <Text style={{ flexShrink: 1, fontFamily: fonts.bold, color: palette.text }}>{LKR(e.price.collected)}</Text></Text>}
     </View>
     {!ended || actions.reinstate ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: '100%' }}>
       {actions.verify && <Btn size="sm" glyph="shield" label="Verify arrival" onPress={actions.verify}/>}
@@ -219,7 +229,7 @@ export const b = StyleSheet.create({
   otab: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
   otabOn: { backgroundColor: palette.teal, borderColor: palette.teal },
   otabText: { fontFamily: fonts.extrabold, fontSize: 13, lineHeight: 17, color: palette.steel },
-  select: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.white, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, minWidth: 150 },
+  select: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.white, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, minWidth: 140, maxWidth: '100%', flexShrink: 1 },
   selectText: { fontFamily: fonts.semibold, fontSize: 13.5, color: palette.text },
   option: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: palette.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: palette.white },
   code: { alignSelf: 'flex-start', fontFamily: fonts.headBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, backgroundColor: palette.tealLight, color: palette.tealDark, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' },

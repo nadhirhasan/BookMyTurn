@@ -19,7 +19,7 @@ export default function Styles() {
     {isGuest && <Text style={type.caption}>Favourites are kept for this session only. Create an account to keep them.</Text>}
     <CategoryChips value={cat} onChange={setCat} lead={<Pressable accessibilityRole="button" accessibilityState={{ selected: favOnly }} accessibilityLabel="Favourites" onPress={() => setFavOnly(v => !v)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 34, borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 13, borderColor: favOnly ? palette.teal : palette.line, backgroundColor: favOnly ? palette.teal : palette.white }}>
-      <Icon name="heart" size="sm" color={favOnly ? '#fff' : palette.steel}/><Text style={{ fontFamily: fonts.bold, fontSize: 12.5, color: favOnly ? '#fff' : palette.steel }}>Favourites</Text>
+      <Icon name="heart" size="sm" color={favOnly ? '#fff' : palette.steel}/><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12.5, color: favOnly ? '#fff' : palette.steel }}>Favourites</Text>
     </Pressable>}/>
     {catalogueError ? <Card style={{ alignItems: 'center', gap: 10 }}><Text style={type.body}>{catalogueError}</Text><Btn label="Try again" variant="soft" onPress={() => void refreshCatalogue()}/></Card>
       : !catalogue ? <View style={{ flexDirection: 'row', gap: 12 }}><Skeleton height={230} style={{ flex: 1 }}/><Skeleton height={230} style={{ flex: 1 }}/></View>

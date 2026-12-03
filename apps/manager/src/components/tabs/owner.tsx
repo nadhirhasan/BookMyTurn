@@ -1,13 +1,14 @@
 // Owner dashboard (also the manager's branch overview), Branches, Staff and Services
 // (prototype bDash, bBranches, bStaff, bServices and their forms).
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Icon } from '@customer/components/Icon';
 import { Avatar, Btn, Card, Field, Note, Pill, Sheet, Toggle } from '@customer/components/kit';
 import { staffApi } from '@/lib/staff/api';
 import { isLive, ROLE_LABEL, STATUS_LABEL, type Availability, type Branch, type Dashboard, type ServiceRow, type StaffMember } from '@/lib/staff/types';
 import { useBusiness } from '@/providers/BusinessProvider';
 import { fonts, palette, type } from '@/theme';
+import { BarChart, CountUp } from '../charts';
 import { CodeTag, Grid, LKR, Muted, Picker, RolePill, SecHead, Stat, shortBranch, statPill, statusTone } from '../biz';
 
 /** Loads an owner view, and reloads it whenever the live queue board refreshes. */
@@ -30,7 +31,8 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // Dashboard ------------------------------------------------------------------------------
 export function DashboardTab() {
-  const { me, sel, setSel, setTab } = useBusiness();
+  const { me, sel, setSel } = useBusiness();
+  const { width } = useWindowDimensions();
   const { value: d, error } = useOwnerData<Dashboard>(() => staffApi.dashboard(sel), `dash:${sel}:${me?.staffId}`);
   if (!d) return <Muted center>{error ?? 'Loading the dashboard…'}</Muted>;
   const own = me?.role === 'owner';
@@ -40,47 +42,56 @@ export function DashboardTab() {
     ['Total customers today', T('customers'), 'users'], ['Total recorded sales', T('salesToday'), 'coin', 'LKR '], ['Completed services', T('completed'), 'check'],
     ['Active barbers', T('activeBarbers'), 'scissors'], ['Customers waiting', T('waiting'), 'clock'], ['Sales this month', T('salesMonth'), 'chart', 'LKR '],
   ];
-  const max = Math.max(1, ...d.week.map(w => Number(w.sales)));
+  // As the prototype's grid (repeat(auto-fit, minmax(190px, 1fr))): one card per row on a phone.
+  const inner = Math.min(width, 820) - 28;
+  const cols = Math.max(1, Math.floor((inner + 12) / (190 + 12)));
+  const short = (n: string) => n.replace(/\s+Branch$/, '').slice(0, 6);
+  const top = (k: 'salesToday' | 'customers') => d.branches.reduce((bi, x, i, all) => Number(x[k]) > Number(all[bi]![k]) ? i : bi, 0);
+  const empty = !d.branches.some(x => Number(x.customers) || Number(x.salesMonth)) && !d.week.some(w => Number(w.sales));
   return <>
     <Note glyph="shield">Live data for {me?.business.name}. Figures start at zero and grow as you record real services.</Note>
-    <Grid cols={2}>{K.map(([l, v, ic, pre]) => <Card key={l} style={{ minHeight: 88 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{K.map(([l, v, ic, pre]) => <Card key={l} style={{ flexBasis: cols === 1 ? '100%' : `${100 / cols - 3}%`, flexGrow: 1 }}>
       <View style={{ position: 'absolute', right: 12, top: 12, opacity: 0.7 }}><Icon name={ic} color={palette.teal}/></View>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: palette.text2, paddingRight: 28 }}>{l}</Text>
-      <Text style={{ fontFamily: fonts.headBold, fontSize: 22, color: palette.text, marginTop: 4 }}>{pre ?? ''}{Math.round(v).toLocaleString('en-US')}</Text>
-    </Card>)}</Grid>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12, lineHeight: 17, color: palette.text2, paddingRight: 28 }}>{l}</Text>
+      <CountUp id={`${me?.staffId}:${sel}:${l}`} value={v} prefix={pre} style={{ fontFamily: fonts.headBold, fontSize: 22, lineHeight: 28, color: palette.text, marginTop: 4 }}/>
+    </Card>)}</View>
     <Card style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={type.h3}>{multi ? 'Branch-wise performance' : 'Branch performance'}</Text>{multi && own && <Text style={type.caption}>Tap a branch to open it</Text>}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+        <Text style={[type.h3, { flexShrink: 1 }]}>{multi ? 'Branch-wise performance' : 'Branch performance'}</Text>{multi && own && <Text style={[type.caption, { flexShrink: 1, textAlign: 'right' }]}>Tap a branch to open it</Text>}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator>
         <View>
           <Row head cells={['Branch', 'Customers', 'Remote', 'Walk-in', 'Waiting', 'Completed', 'Sales today', 'Sales month', 'Active barbers']}/>
           {d.branches.map(x => <Row key={x.id} onPress={own && multi ? () => setSel(x.id) : undefined}
             cells={[x.name, x.customers, x.remote, x.walkin, x.waiting, x.completed, LKR(x.salesToday), LKR(x.salesMonth), x.activeBarbers]}/>)}
+          {d.branches.length === 0 && <Text style={[type.small, { padding: 18 }]}>No branches yet.</Text>}
           {multi && <Row total cells={['All branches', T('customers'), T('remote'), T('walkin'), T('waiting'), T('completed'), LKR(T('salesToday')), LKR(T('salesMonth')), T('activeBarbers')]}/>}
         </View>
       </ScrollView>
     </Card>
-    <Card style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={type.h3}>Sales, last 7 days</Text><Pill tone="grey" label="LKR"/></View>
-      <View accessibilityLabel="Sales for the last 7 days" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 150, paddingTop: 16 }}>
-        {d.week.map(w => <View key={w.day} style={{ flex: 1, alignItems: 'center', gap: 4, height: '100%', justifyContent: 'flex-end' }}>
-          <Text style={{ fontFamily: fonts.bold, fontSize: 9.5, color: palette.steel }}>{Number(w.sales) ? Math.round(Number(w.sales) / 100) / 10 + 'k' : ''}</Text>
-          <View style={{ width: '70%', height: `${Math.max(2, (Number(w.sales) / max) * 80)}%`, borderRadius: 6, backgroundColor: palette.teal }}/>
-          <Text style={{ fontFamily: fonts.bold, fontSize: 10.5, color: palette.text2 }}>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short' })}</Text>
-        </View>)}
-      </View>
-    </Card>
-    <Card style={{ gap: 8 }}>
-      <Text style={type.h3}>Live queue</Text>
-      {d.live.map(e => <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <CodeTag>{e.token}</CodeTag>
-        <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 12.5, color: palette.text }}>{e.name}<Text style={{ color: palette.text2, fontFamily: fonts.medium }}> · {e.service}</Text></Text>
-        {statPill(e.status)}
-      </View>)}
-      {!d.live.length && <Text style={type.small}>The queue is empty.</Text>}
-      <Btn size="sm" variant="soft" label="Open queue" onPress={() => setTab('queue')} style={{ alignSelf: 'flex-start' }}/>
-    </Card>
+    {!empty && <>
+      <Card style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={type.h3}>Sales, last 7 days</Text><Pill tone="grey" label="LKR"/></View>
+        <BarChart label="Sales for the last 7 days" format={LKR} values={d.week.map(w => Number(w.sales))}
+          labels={d.week.map(w => new Date(`${w.day}T12:00:00`).toLocaleDateString('en', { weekday: 'short' }))}/>
+      </Card>
+      <Card style={{ gap: 10 }}>
+        <Text style={type.h3}>{multi ? 'Revenue by branch (today)' : 'Live queue'}</Text>
+        {multi ? <BarChart label="Revenue by branch" height={170} format={LKR} highlight={top('salesToday')} values={d.branches.map(x => Number(x.salesToday))} labels={d.branches.map(x => short(x.name))}/>
+          : <View style={{ gap: 10 }}>
+            {d.live.map(e => <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <CodeTag>{e.token}</CodeTag>
+              <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 12, color: palette.text }} numberOfLines={2}>{e.name}<Text style={{ color: palette.text2, fontFamily: fonts.medium }}> · {e.service}</Text></Text>
+              {statPill(e.status)}
+            </View>)}
+            {!d.live.length && <Text style={type.small}>The queue is empty.</Text>}
+          </View>}
+      </Card>
+      {multi && <Card style={{ gap: 10 }}>
+        <Text style={type.h3}>Branch-wise customer activity (today)</Text>
+        <BarChart label="Customers by branch" height={170} highlight={top('customers')} values={d.branches.map(x => Number(x.customers))} labels={d.branches.map(x => short(x.name))}/>
+      </Card>}
+    </>}
   </>;
 }
 
@@ -192,7 +203,7 @@ export function StaffTab() {
       {people.map(s => <View key={s.id} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: palette.line }}>
         <Avatar name={s.name} size={38} color={palette.teal}/>
         <View style={{ flex: 1, minWidth: 150, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><Text style={{ fontFamily: fonts.bold, fontSize: 12.5, color: palette.text }}>{s.name}</Text><RolePill role={s.role}/></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12.5, color: palette.text }}>{s.name}</Text><RolePill role={s.role}/></View>
           <Text style={type.caption}>{[s.specialty, s.email].filter(Boolean).join(' · ')}{s.email ? (s.linked ? ' · signed in' : ' · invite pending') : ''}</Text>
         </View>
         <Pill tone={statusTone(s.status)} label={STATUS_LABEL[s.status]}/>
@@ -246,7 +257,7 @@ function TransferSheet({ member, branches, onClose, onSaved }: { member: StaffMe
     if (r) { onSaved(r); onClose(); }
   };
   return <Sheet visible title={`Transfer ${member.name}`} onClose={onClose} footer={<Btn block glyph="swap" label="Confirm transfer" disabled={!to} onPress={() => void go()}/>}>
-    <Text style={type.small}>Currently at <Text style={{ fontFamily: fonts.bold, color: palette.text }}>{from?.name}</Text>. Their waiting assignments there return to &quot;any barber&quot;. Completed services and sales stay with {from ? shortBranch(from.name) : 'that branch'}.</Text>
+    <Text style={type.small}>Currently at <Text style={{ flexShrink: 1, fontFamily: fonts.bold, color: palette.text }}>{from?.name}</Text>. Their waiting assignments there return to &quot;any barber&quot;. Completed services and sales stay with {from ? shortBranch(from.name) : 'that branch'}.</Text>
     {others.length ? <Picker label="Move to branch" value={to} options={others.map(x => ({ value: x.id, label: x.name }))} onChange={setTo}/> : <Text style={type.small}>Add another branch first.</Text>}
   </Sheet>;
 }
@@ -261,7 +272,7 @@ export function ServicesTab() {
   const apply = async (task: () => Promise<ServiceRow[]>, msg?: string) => { const r = await run(task, msg); if (r) set(r); };
   return <>
     <SecHead title="Services and starting prices" sub='Set a starting price per branch. Customers see it as "From LKR x" in the service menu only.' right={<Btn glyph="plus" label="Add service" onPress={() => setEdit('new')}/>}/>
-    <Note>Prices shown to customers are starting prices, not fixed prices. The barber confirms the final price before starting the service.</Note>
+    <Note glyph="alert">Prices shown are minimum starting prices. Actual charges depend on the service and style selected.</Note>
     <Card style={{ padding: 6 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator>
         <View>
@@ -269,7 +280,7 @@ export function ServicesTab() {
             <Text style={[th, { width: 150 }]}>Service</Text>{brs.map(x => <Text key={x.id} style={[th, { width: 170 }]}>{shortBranch(x.name)} (LKR)</Text>)}<Text style={[th, { width: 90 }]}/>
           </View>
           {rows.map(v => <View key={v.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: palette.line }}>
-            <View style={{ width: 150, padding: 10 }}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: palette.text }}>{v.name}</Text><Text style={type.caption}>{v.minutes} min</Text></View>
+            <View style={{ width: 150, padding: 10 }}><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 13, color: palette.text }}>{v.name}</Text><Text style={type.caption}>{v.minutes} min</Text></View>
             {brs.map(x => { const p = v.branches[x.id]; return <View key={x.id} style={{ width: 170, padding: 10, opacity: p && !p.enabled ? 0.55 : 1 }}>
               {p ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <PriceInput value={p.price} label={`${v.name} starting price at ${x.name}`} onCommit={n => void apply(() => staffApi.setPrice(x.id, v.id, n), `${v.name} at ${shortBranch(x.name)} now starts from ${LKR(n)}.`)}/>

@@ -31,7 +31,7 @@ export function CountdownCard({ left, windowMinutes }: { left: number; windowMin
       <Text accessibilityRole="timer" accessibilityLabel={`${Math.floor(left / 60000)} minutes ${Math.floor((left % 60000) / 1000)} seconds left to arrive`}
         style={{ fontFamily: fonts.headBold, fontSize: 64, lineHeight: 68, letterSpacing: 1.2, color: '#fff', marginTop: 6, marginBottom: 10, fontVariant: ['tabular-nums'] }}>{countdownText(left)}</Text>
       <ProgressBar value={(left / (windowMinutes * 60000)) * 100} track="rgba(255,255,255,0.25)" fill="#fff" style={{ alignSelf: 'stretch' }}/>
-      <Text style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.92, marginTop: 10, textAlign: 'center' }}>Please arrive at the salon before the timer reaches zero.</Text>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.92, marginTop: 10, textAlign: 'center' }}>Please arrive at the salon before the timer reaches zero.</Text>
     </Gradient>
   </Animated.View>;
 }
@@ -39,8 +39,8 @@ export function CountdownCard({ left, windowMinutes }: { left: number; windowMin
 export function TokenCard({ ticket }: { ticket: Ticket }) {
   const st = statusText(ticket);
   const cell = (label: string, value: string) => <View style={{ width: '50%', paddingRight: 8, paddingBottom: 12 }}>
-    <Text style={{ fontFamily: fonts.extrabold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: '#fff', opacity: 0.75 }}>{label}</Text>
-    <Text style={{ fontFamily: fonts.extrabold, fontSize: 15, lineHeight: 21, color: '#fff' }} numberOfLines={2}>{value}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: '#fff', opacity: 0.75 }}>{label}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 15, lineHeight: 21, color: '#fff' }} numberOfLines={2}>{value}</Text>
   </View>;
   return <View style={{ position: 'relative' }}>
     <Gradient from={palette.tealDark} to={palette.teal} stop={0.7} angle={160} radius={22} style={{ padding: 22 }}>
@@ -50,7 +50,7 @@ export function TokenCard({ ticket }: { ticket: Ticket }) {
       </View>
       <Eyebrow color="#fff" style={{ opacity: 0.7, marginTop: 12 }}>Queue token</Eyebrow>
       <Text accessibilityLabel={`Queue token ${ticket.token}`} style={{ fontFamily: fonts.headBold, fontSize: 40, lineHeight: 48, letterSpacing: 2.4, color: '#fff' }}>{ticket.token}</Text>
-      <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: '#fff', opacity: 0.9, marginTop: 2 }}>{ticket.salon.name}</Text>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.medium, fontSize: 12, color: '#fff', opacity: 0.9, marginTop: 2 }}>{ticket.salon.name}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 18, paddingTop: 24, borderTopWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.35)' }}>
         {cell('Customer', ticket.name)}{cell('Service', ticket.service)}
         {cell('Customers ahead', String(ticket.status === 'in_service' || ticket.status === 'completed' ? 0 : ticket.ahead))}{cell('Status', st)}
@@ -77,7 +77,7 @@ export function Ring({ progress, value, caption }: { progress: number; value: st
       <Circle cx={80} cy={80} r={70} fill="none" stroke={palette.teal} strokeWidth={12} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={dash}/>
     </Svg></View>
     <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: fonts.headBold, fontSize: 44, lineHeight: 46, color: palette.tealDark }}>{value}</Text>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: 44, lineHeight: 46, color: palette.tealDark }}>{value}</Text>
       <Text style={[type.caption, { fontFamily: fonts.bold }]}>{caption}</Text>
     </View>
   </View>;
@@ -95,7 +95,7 @@ function LaneDot({ label, me, serving }: { label: string; me: boolean; serving: 
   return <Animated.View accessibilityLabel={me ? 'You' : serving ? `${label}, being served` : label}
     style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: me ? palette.tealDark : serving ? palette.teal : palette.steelLight,
       boxShadow: me ? `0 0 0 4px ${palette.tealLight}` : serving ? pulse.interpolate({ inputRange: [0, 1], outputRange: ['0 0 0 0px rgba(6,148,148,0)', '0 0 0 6px rgba(6,148,148,0.2)'] }) : undefined } as object}>
-    <Text style={{ fontFamily: fonts.extrabold, fontSize: 10, color: '#fff' }}>{label}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 10, color: '#fff' }}>{label}</Text>
   </Animated.View>;
 }
 export function Lane({ ticket }: { ticket: Ticket }) {
@@ -110,9 +110,9 @@ export function Steps({ stage }: { stage: number }) {
     <View style={{ position: 'absolute', left: '8%', right: '8%', top: 11, height: 3, backgroundColor: palette.steelLight }}/>
     {labels.map((l, i) => { const done = i < stage, cur = i === stage; return <View key={l} style={{ flex: 1, alignItems: 'center' }}>
       <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 4, backgroundColor: done || cur ? palette.teal : palette.steelLight }}>
-        {done ? <Icon name="check" size="sm" color="#fff"/> : <Text style={{ fontFamily: fonts.bold, fontSize: 10.5, color: '#fff' }}>{i + 1}</Text>}
+        {done ? <Icon name="check" size="sm" color="#fff"/> : <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 10.5, color: '#fff' }}>{i + 1}</Text>}
       </View>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 10.5, textAlign: 'center', color: cur ? palette.tealDark : palette.text2 }}>{l}</Text>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 10.5, textAlign: 'center', color: cur ? palette.tealDark : palette.text2 }}>{l}</Text>
     </View>; })}
   </View>;
 }

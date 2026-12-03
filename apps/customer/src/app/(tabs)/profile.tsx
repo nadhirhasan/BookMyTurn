@@ -20,8 +20,8 @@ export default function Profile() {
   const display = isGuest ? 'Guest Customer' : profile?.name || 'Customer';
   const contact = isGuest ? 'Browsing as a guest' : [profile?.phone, profile?.email].filter(Boolean).join(' · ');
   const stat = (n: number, label: string) => <View style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.line }}>
-    <Text style={{ fontFamily: fonts.headBold, fontSize: 22, lineHeight: 28, color: palette.tealDark }}>{n}</Text>
-    <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: palette.text2 }}>{label}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: 22, lineHeight: 28, color: palette.tealDark }}>{n}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 11, color: palette.text2 }}>{label}</Text>
   </View>;
   const save = async () => {
     setSaving(true);

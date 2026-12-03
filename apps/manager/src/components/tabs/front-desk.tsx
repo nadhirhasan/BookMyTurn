@@ -59,7 +59,7 @@ export function TeamTab() {
           <View style={{ flex: 1 }}><Text style={type.h3}>{s.name}</Text><Text style={type.caption}>{s.specialty}</Text></View>
           <Pill tone={statusTone(s.status)} label={STATUS_LABEL[s.status]}/>
         </View>
-        <Text style={type.small}>{s.current ? <>Serving <Text style={{ fontFamily: fonts.bold, color: palette.text }}>{s.current.name}</Text> ({s.current.token})</> : 'Chair free'}</Text>
+        <Text style={type.small}>{s.current ? <>Serving <Text style={{ flexShrink: 1, fontFamily: fonts.bold, color: palette.text }}>{s.current.name}</Text> ({s.current.token})</> : 'Chair free'}</Text>
         {me.role === 'manager' && <ChipRow wrap>{(['available', 'break', 'off'] as const).map(v => <Chip key={v} label={STATUS_LABEL[v]} accessibilityLabel={`${s.name}: ${STATUS_LABEL[v]}`} on={s.status === v}
           onPress={() => { if (s.status !== v) void set(s.id, s.name, v); }}/>)}</ChipRow>}
       </Card>)}

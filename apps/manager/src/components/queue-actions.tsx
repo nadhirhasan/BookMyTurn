@@ -90,7 +90,7 @@ function VerifySheet({ target, onClose }: { target: Entry | null; onClose: () =>
           : `That code does not match. ${r.left} attempt${r.left === 1 ? '' : 's'} left.`);
   };
   return <Sheet visible title="Verify arrival" onClose={onClose} footer={<Btn block glyph="check" label="Verify and mark arrived" loading={busy} onPress={() => void submit()}/>}>
-    {target ? <Card flat><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ fontFamily: fonts.bold, fontSize: 14, color: palette.text }}>{target.name}</Text><CodeTag>{target.token}</CodeTag></View>
+    {target ? <Card flat><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, color: palette.text }}>{target.name}</Text><CodeTag>{target.token}</CodeTag></View>
       <Text style={type.caption}>{target.service.name} · {br?.salon ?? ''}</Text></Card>
       : me?.role === 'owner' && branches.length > 1 ? <Picker label="Branch" value={branch} options={branches.map(x => ({ value: x.id, label: x.name }))} onChange={setBranch}/> : null}
     {!!br?.verifyLockedMinutes && <Note glyph="lock">Verification at {shortBranch(br.name)} is locked for {br.verifyLockedMinutes} min after five wrong codes.</Note>}
@@ -140,7 +140,7 @@ function RefSheet({ entry, branch, onClose }: { entry: Entry; branch: string; on
   }, [entry.id, entry.hasPhoto]);
   return <Sheet visible title={`${entry.name} · ${entry.token}`} onClose={onClose}>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Pill label={shortBranch(branch)}/><Pill tone="grey" label={entry.service.name}/></View>
-    <StyleReference entry={entry} style={st}/>
+    <StyleReference entry={entry} style={st} pill/>
     {photo && <View style={{ gap: 6 }}><Text style={type.eyebrow}>Customer&apos;s own photo</Text>
       <Image source={{ uri: `data:${photo.mime};base64,${photo.data}` }} accessibilityLabel="Customer photo" style={{ width: '100%', aspectRatio: 4 / 5, maxHeight: 420, borderRadius: 14 }} resizeMode="cover"/></View>}
     {!!entry.notes && <Card flat><Text style={type.eyebrow}>Customer instructions</Text><Text style={[type.small, { color: palette.text }]}>{entry.notes}</Text></Card>}
@@ -148,11 +148,14 @@ function RefSheet({ entry, branch, onClose }: { entry: Entry; branch: string; on
 }
 
 /** Selected hairstyle with its angle gallery, description and styling instructions. */
-export function StyleReference({ entry, style, empty = 'The customer did not select a hairstyle.' }: { entry: Entry; style: ReturnType<ReturnType<typeof useBusiness>['styleById']>; empty?: string }) {
+export function StyleReference({ entry, style, empty = 'The customer did not select a hairstyle.', pill = false }: { entry: Entry; style: ReturnType<ReturnType<typeof useBusiness>['styleById']>; empty?: string; pill?: boolean }) {
   if (!entry.hairstyle) return <Text style={type.small}>{empty}</Text>;
   return <View style={{ gap: 10 }}>
-    <View><Text style={type.h3}>{entry.hairstyle.name}</Text>
-      <Text style={type.caption}>{entry.hairstyle.category} · {style ? `${style.images.length} photo${style.images.length === 1 ? '' : 's'}: swipe or tap an angle` : 'Loading photos'}</Text></View>
+    <View style={{ gap: 4 }}><Text style={type.h3}>{entry.hairstyle.name}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+        {pill && <Pill label={entry.hairstyle.category}/>}
+        <Text style={type.caption}>{pill ? '' : `${entry.hairstyle.category} · `}{style ? `${style.images.length} photo${style.images.length === 1 ? '' : 's'}${pill ? ' · ' : ': '}swipe or tap an angle` : 'Loading photos'}</Text>
+      </View></View>
     {style ? <Gallery style={style}/> : <StylePhoto style={entry.hairstyle}/>}
     {!!style?.description && <Text style={type.small}>{style.description}</Text>}
     {!!style?.how && <Card flat><Text style={type.eyebrow}>Styling instructions</Text><Text style={[type.small, { color: palette.text, marginTop: 4 }]}>{style.how}</Text></Card>}
@@ -176,7 +179,7 @@ function CompleteSheet({ entry, onClose }: { entry: Entry; onClose: () => void }
     setBusy(false);
     if (r) { onClose(); setTab('my'); }
   };
-  const row = (l: string, v: string) => <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={type.small}>{l}</Text><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: palette.text }}>{v}</Text></View>;
+  const row = (l: string, v: string) => <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={type.small}>{l}</Text><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 13, color: palette.text }}>{v}</Text></View>;
   return <Sheet visible title="Complete service" onClose={onClose} footer={<Btn block glyph="check" label={`Confirm and record ${LKR(Number(amount) || 0)}`} loading={busy} onPress={() => void submit()}/>}>
     <Card flat style={{ gap: 6, backgroundColor: palette.tealLight, borderColor: palette.tealBorder }}>
       {row('Customer', entry.name)}{row('Queue code', entry.token)}{row('Service', entry.service.name)}
@@ -195,7 +198,7 @@ function CancelServiceSheet({ entry, onClose }: { entry: Entry; onClose: () => v
     if (r) { onClose(); setTab('my'); }
   };
   return <Sheet visible title="Cancel service" onClose={onClose}>
-    <Text style={type.body}>What should happen to <Text style={{ fontFamily: fonts.bold }}>{entry.name}</Text> ({entry.token})?</Text>
+    <Text style={type.body}>What should happen to <Text style={{ flexShrink: 1, fontFamily: fonts.bold }}>{entry.name}</Text> ({entry.token})?</Text>
     <Btn block label="Return to the queue" onPress={() => void go(true)}/>
     <Btn block variant="danger" label="Cancel the queue entry" onPress={() => void go(false)}/>
     <Btn block variant="soft" label="Keep serving" onPress={onClose}/>

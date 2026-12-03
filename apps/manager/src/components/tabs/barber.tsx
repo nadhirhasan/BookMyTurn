@@ -58,7 +58,7 @@ export function MyQueueTab() {
       <Text style={type.eyebrow}>Current customer</Text>
       {cur ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 8 }}>
         <CodeTag>{cur.token}</CodeTag>
-        <View style={{ flex: 1, minWidth: 150 }}><Text style={{ fontFamily: fonts.bold, fontSize: 17, color: palette.text }}>{cur.name}</Text>
+        <View style={{ flex: 1, minWidth: 150 }}><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 17, color: palette.text }}>{cur.name}</Text>
           <Text style={type.small}>{cur.service.name} · {cur.hairstyle?.name ?? 'No style selected'}</Text></View>
         <Btn label="Open service screen" onPress={() => setTab('serve')}/>
       </View> : <Text style={[type.small, { marginTop: 6 }]}>{status === 'available' ? 'Chair is free. Start the next customer from the lists below.' : 'You are not taking customers right now.'}</Text>}
@@ -99,7 +99,7 @@ export function ServeTab() {
         <CustomerFace entry={e} photo={photo}/>
         <View style={{ flex: 1, minWidth: 160 }}>
           <Text style={type.eyebrow}>Now serving</Text>
-          <Text style={{ fontFamily: fonts.headBold, fontSize: 26, lineHeight: 32, color: palette.text }}>{e.name}</Text>
+          <Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: 26, lineHeight: 32, color: palette.text }}>{e.name}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
             <CodeTag>{e.token}</CodeTag><Pill tone={e.type === 'remote' ? 'teal' : 'grey'} label={e.type === 'remote' ? 'Remote' : 'Walk-in'}/>
             {br && <Pill tone="grey" label={shortBranch(br.name)}/>}
@@ -113,7 +113,7 @@ export function ServeTab() {
         <Stat small value={e.price.agreed != null ? LKR(e.price.agreed) : 'Not agreed yet'} label="Agreed price"/>
       </Grid>
     </NowServe>
-    {e.styleChange && <Note glyph="alert"><Text style={{ fontFamily: fonts.bold }}>Customer updated their hairstyle</Text> at {fmtT(e.styleChange.at)} to {e.styleChange.to ?? 'none'} (was {e.styleChange.from ?? 'none'}). The photo below is the latest.</Note>}
+    {e.styleChange && <Note glyph="alert"><Text style={{ flexShrink: 1, fontFamily: fonts.bold }}>Customer updated their hairstyle</Text> at {fmtT(e.styleChange.at)} to {e.styleChange.to ?? 'none'} (was {e.styleChange.from ?? 'none'}). The photo below is the latest.</Note>}
     <Card style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={type.eyebrow}>Hairstyle reference</Text>
@@ -146,7 +146,7 @@ function useEntryPhoto(entry: Entry) {
 function CustomerFace({ photo, entry }: { photo: Photo | null; entry: Entry }) {
   if (photo) return <Image source={{ uri: `data:${photo.mime};base64,${photo.data}` }} accessibilityLabel="Customer photo" style={{ width: 72, height: 72, borderRadius: 18 }}/>;
   return <View style={{ width: 72, height: 72, borderRadius: 18, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center' }}>
-    <Text style={{ fontFamily: fonts.headBold, fontSize: 26, color: '#fff' }}>{entry.name[0]?.toUpperCase()}</Text></View>;
+    <Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: 26, color: '#fff' }}>{entry.name[0]?.toUpperCase()}</Text></View>;
 }
 function OwnPhoto({ photo }: { photo: Photo | null }) {
   if (!photo) return null;
@@ -171,7 +171,7 @@ function PriceCard({ e }: { e: Entry }) {
       x => inPerson ? `Agreed price recorded: ${LKR(x.price.agreed)}.` : 'Price sent to the customer for confirmation.');
     if (r) { setRepricing(null); setAmount(''); setNote(''); }
   };
-  const col = (l: string, v: string, tone: 'ok' | 'dim' | null) => <View style={{ gap: 2 }}><Text style={b.prL}>{l}</Text><Text style={[b.prV, tone === 'ok' && { color: palette.okInk }, tone === 'dim' && b.prDim]}>{v}</Text></View>;
+  const col = (l: string, v: string, tone: 'ok' | 'dim' | null) => <View style={{ gap: 2, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 }}><Text style={b.prL}>{l}</Text><Text style={[b.prV, tone === 'ok' && { color: palette.okInk }, tone === 'dim' && b.prDim]}>{v}</Text></View>;
   return <Card style={{ gap: 12 }}>
     <Text style={type.eyebrow}>Price</Text>
     <View style={{ gap: 8 }}>
@@ -184,7 +184,7 @@ function PriceCard({ e }: { e: Entry }) {
       <Btn size="sm" variant="soft" label="Change price (needs customer agreement)" onPress={() => { setRepricing(e.id); setAmount(String(Math.round(e.price.agreed ?? 0))); setError(null); }}/>
     </View> : <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        <Text style={{ fontFamily: fonts.bold, fontSize: 12.5, color: palette.text }}>{rp ? 'Update the price' : 'Confirm the final price with the customer before continuing.'}</Text>
+        <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12.5, color: palette.text }}>{rp ? 'Update the price' : 'Confirm the final price with the customer before continuing.'}</Text>
         {ps === 'proposed' && <Pill tone="warn" label="Waiting for customer"/>}
         {ps === 'discuss' && <Pill tone="warn" label="Customer wants to discuss"/>}
       </View>

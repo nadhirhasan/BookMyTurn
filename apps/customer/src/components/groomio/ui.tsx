@@ -108,7 +108,7 @@ export function Disclaimer() {
 /** Selected style chip (`.stylechip`). */
 export function StyleChip({ style }: { style: StyleRef | null }) {
   if (!style) return <Text style={type.small}>No hairstyle selected</Text>;
-  return <View style={s.stylechip}><StylePhoto style={style} size={30}/><Text style={{ fontFamily: fonts.bold, fontSize: 12, color: palette.tealDark }}>{style.name}</Text></View>;
+  return <View style={s.stylechip}><StylePhoto style={style} size={30}/><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 12, color: palette.tealDark }}>{style.name}</Text></View>;
 }
 
 /** Compact style row (`.mini`). */

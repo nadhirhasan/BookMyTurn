@@ -22,12 +22,14 @@ export function StylePhoto({ style, shape = 'portrait', size, label }: { style: 
 /** Swipeable angle gallery with labelled thumbnails (`.gal`). */
 export function Gallery({ style }: { style: Hairstyle }) {
   const { width } = useWindowDimensions();
-  const slide = Math.min(width, 480) - 32;
+  // Slides are as wide as the space the gallery is given (a screen, a card or a sheet).
+  const [measured, setMeasured] = useState(0);
+  const slide = measured || Math.min(width, 480) - 32;
   const [index, setIndex] = useState(0);
   const ref = useRef<ScrollView>(null);
   if (!style.images.length) return <StylePhoto style={style}/>;
   const go = (i: number) => { setIndex(i); ref.current?.scrollTo({ x: i * slide, animated: true }); };
-  return <View style={{ gap: 8 }}>
+  return <View style={{ gap: 8 }} onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== measured) setMeasured(w); }}>
     <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} accessibilityLabel={`${style.name} photographs. Swipe to change angle.`}
       onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / slide))} onScroll={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / slide))} scrollEventThrottle={64}
       style={{ borderRadius: 18, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, width: slide }}>
@@ -40,7 +42,7 @@ export function Gallery({ style }: { style: Hairstyle }) {
       {style.images.map((im, i) => <Pressable key={im.label} accessibilityRole="button" accessibilityLabel={`Show ${im.label} view`} accessibilityState={{ selected: i === index }} onPress={() => go(i)}
         style={[s.galth, i === index && { borderColor: palette.teal, backgroundColor: palette.tealLight }]}>
         <Image source={{ uri: mediaUrl('hairstyles', im.path) ?? undefined }} resizeMode="cover" style={{ width: '100%', height: 64, borderRadius: 8, backgroundColor: palette.white }}/>
-        <Text style={{ fontFamily: fonts.extrabold, fontSize: 10.5, color: i === index ? palette.tealDark : palette.steel }}>{im.label}</Text>
+        <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 10.5, color: i === index ? palette.tealDark : palette.steel }}>{im.label}</Text>
       </Pressable>)}
     </View>}
   </View>;

@@ -24,18 +24,18 @@ export default function SignIn() {
   };
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
     <Gradient from={palette.tealDark} to={palette.teal} radius={22} style={{ padding: 20, gap: 6 }}>
-      <Text style={[type.eyebrow, { color: '#fff', opacity: 0.8 }]}>{brand.name} · Business app</Text>
+      <Text style={[type.eyebrow, { color: '#fff', opacity: 0.8 }]}><Text style={{ textTransform: 'none', letterSpacing: 0 }}>{brand.name}</Text> · Business app</Text>
       <Text accessibilityRole="header" style={type.hero}>Run your salon with {brand.name}</Text>
       <Text style={{ color: colors.onBrandMuted, fontSize: 13, lineHeight: 19 }}>Sign in to manage your queue, barbers, services and branches.</Text>
     </Gradient>
     <Card style={{ gap: 14 }}>
-      <Field label="Email address" value={id} onChangeText={setId} autoCapitalize="none" keyboardType="email-address" autoComplete="username" textContentType="username" placeholder="name@yoursalon.lk"/>
+      <Field label="Email address" value={id} onChangeText={setId} autoCapitalize="none" keyboardType="email-address" autoComplete="username" textContentType="username"/>
       <Field label="Password" value={pw} onChangeText={setPw} secureTextEntry={!show} autoComplete="current-password" textContentType="password" onSubmitEditing={() => void submit()}/>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Chip label={show ? 'Hide password' : 'Show password'} onPress={() => setShow(s => !s)}/>
-        <Chip label="Forgot password?" onPress={() => setForgot('request')}/>
-      </View>
       <Btn block size="lg" glyph="login" label="Sign in" loading={busy} onPress={() => void submit()}/>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Chip label="Forgot password?" onPress={() => setForgot('request')}/>
+        <Chip label={show ? 'Hide password' : 'Show password'} onPress={() => setShow(s => !s)}/>
+      </View>
     </Card>
     <Card flat style={{ gap: 8 }}>
       <Text style={type.label}>Joining a salon team?</Text>

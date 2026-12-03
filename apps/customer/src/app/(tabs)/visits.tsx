@@ -18,8 +18,8 @@ export default function Visits() {
   useFocusEffect(load);
 
   const price = (label: string, v: number | null) => <View style={{ flex: 1, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 }}>
-    <Text style={{ fontFamily: fonts.extrabold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: palette.steel }}>{label}</Text>
-    <Text style={{ fontFamily: fonts.headBold, fontSize: 18, lineHeight: 24, color: palette.okInk, marginTop: 2 }}>{LKR(v)}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: palette.steel }}>{label}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: 18, lineHeight: 24, color: palette.okInk, marginTop: 2 }}>{LKR(v)}</Text>
   </View>;
 
   return <Screen tabs testID="visits">

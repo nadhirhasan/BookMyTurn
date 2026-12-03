@@ -103,7 +103,7 @@ export default function JoinQueue() {
     </Card>
     <Card flat style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Icon name="clock" size="lg" color={palette.text}/>
-      <Text style={[type.small, { color: palette.text, flex: 1 }]}><Text style={{ fontFamily: fonts.bold }}>You must arrive within {salon.arrivalWindow} minutes</Text> of joining. You will get a private 6-digit code to show the barber when you arrive.</Text>
+      <Text style={[type.small, { color: palette.text, flex: 1 }]}><Text style={{ flexShrink: 1, fontFamily: fonts.bold }}>You must arrive within {salon.arrivalWindow} minutes</Text> of joining. You will get a private 6-digit code to show the barber when you arrive.</Text>
     </Card>
     <Btn label={busy ? 'Generating your queue code…' : 'Confirm and join queue'} size="lg" block loading={busy} disabled={!service || !salon.open} onPress={() => void join()}/>
     {!salon.open && <Text style={[type.caption, { textAlign: 'center' }]}>This salon is closed right now.</Text>}

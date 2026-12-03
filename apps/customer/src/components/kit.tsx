@@ -125,7 +125,7 @@ export function Avatar({ name, size = 48, color = palette.steel, uri, status, le
   const initials = name.trim().split(/\s+/).map(w => w[0] ?? '').slice(0, letters).join('').toUpperCase() || '?';
   return <View style={{ width: size, height: size }}>
     {uri ? <Image source={{ uri }} accessibilityLabel={`${name} photo`} style={{ width: size, height: size, borderRadius: size / 2 }}/>
-      : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.headBold, fontSize: size * 0.31, color: colors.onAction }}>{initials}</Text></View>}
+      : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: size * 0.31, color: colors.onAction }}>{initials}</Text></View>}
     {status && <Dot tone={status === 'available' ? 'ok' : status === 'break' ? 'warn' : 'grey'} size={12} style={{ position: 'absolute', right: 0, bottom: 0, borderWidth: 2, borderColor: palette.white }}/>}
   </View>;
 }
@@ -203,7 +203,7 @@ export function ToastProvider({ children, bottomOffset = 86 }: { children: React
   }, []);
   return <ToastContext value={show}>{children}
     <View pointerEvents="none" accessibilityLiveRegion="polite" style={[k.toastBox, { bottom: bottomOffset + insets.bottom }]}>
-      {items.map(t => <View key={t.id} style={[k.toast, { backgroundColor: t.tone === 'good' ? palette.tealDark : t.tone === 'alert' ? '#1F6F5F' : palette.text }]}><Text style={{ fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.onAction }}>{t.text}</Text></View>)}
+      {items.map(t => <View key={t.id} style={[k.toast, { backgroundColor: t.tone === 'good' ? palette.tealDark : t.tone === 'alert' ? '#1F6F5F' : palette.text }]}><Text style={{ flexShrink: 1, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.onAction }}>{t.text}</Text></View>)}
     </View>
   </ToastContext>;
 }
@@ -217,7 +217,7 @@ const k = StyleSheet.create({
   btnLg: { minHeight: 50, paddingVertical: 14 },
   btnGhost: { backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.teal },
   card: { backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: layout.radius.card, padding: 16 },
-  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99 },
+  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, maxWidth: '100%', flexShrink: 1 },
   chip: { minHeight: 34, borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.white, borderRadius: 99, paddingHorizontal: 13, paddingVertical: 6, justifyContent: 'center' },
   chipOn: { backgroundColor: palette.teal, borderColor: palette.teal },
   chipText: { fontFamily: fonts.bold, fontSize: 12.5, lineHeight: 17 },

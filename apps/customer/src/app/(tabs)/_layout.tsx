@@ -32,7 +32,7 @@ function CustomerNav({ state, navigation }: BarProps) {
           style={{ flex: 1, alignItems: 'center', gap: 2, padding: 6, borderRadius: 12 }}>
           {on && <View style={{ position: 'absolute', top: -7, width: 26, height: 3, borderRadius: 3, backgroundColor: palette.teal }}/>}
           <Icon name={tab.icon} size="lg" color={color}/>
-          <Text style={{ fontFamily: fonts.extrabold, fontSize: 11, lineHeight: 15, color }}>{tab.label}</Text>
+          <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 11, lineHeight: 15, color }}>{tab.label}</Text>
           {tab.name === 'queue' && ahead != null && <View style={{ position: 'absolute', top: 2, left: '50%', marginLeft: 6, backgroundColor: palette.bad, borderRadius: 99, paddingHorizontal: 5 }}>
             <Text style={{ color: '#fff', fontFamily: fonts.extrabold, fontSize: 9, lineHeight: 15 }}>{ahead}</Text>
           </View>}
