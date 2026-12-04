@@ -112,13 +112,13 @@ test('a signed-in account that is not on a staff list can create its business', 
   await page.getByLabel('Email address', { exact: true }).fill('someone@example.invalid');
   await page.getByLabel('Password', { exact: true }).fill('Fixture password 123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Not linked to a salon yet' })).toBeVisible();
-  await page.getByRole('button', { name: 'Register your salon' }).click();
+  await expect(page.getByRole('heading', { name: 'No business on this account yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Set up my business' }).click();
   await expect(vt(page, 'You are signed in as someone@example.invalid. Your business will be linked to this account.')).toBeVisible();
   await expect(vl(page, 'Create password')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Not linked to a salon yet' })).toBeVisible();
-  await page.getByRole('button', { name: 'Register your salon' }).click();
+  await expect(page.getByRole('heading', { name: 'No business on this account yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Set up my business' }).click();
   await vl(page, 'Your name').fill('Sam Perera');
   await vl(page, 'Mobile number').fill('+94 77 765 4321');
   await vl(page, 'Business name').fill('Sam Cuts');

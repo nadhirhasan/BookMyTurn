@@ -52,8 +52,9 @@ test('each role sees only its own tabs', async ({ page }) => {
 
 test('an account that is not on a staff list is told how to get access', async ({ page }) => {
   const world = await signIn(page, 'outsider');
-  await expect(page.getByRole('heading', { name: 'Not linked to a salon yet' })).toBeVisible();
-  await expect(vt(page, /someone@example\.invalid is not on any salon's staff list/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No business on this account yet' })).toBeVisible();
+  await expect(vt(page, /You are signed in as someone@example\.invalid/)).toBeVisible();
+  await expect(vt(page, /Work at a salon\? Ask the owner to add this email/)).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Run your salon with Groomio' })).toBeVisible();
   expect(world.signedIn).toBeNull();

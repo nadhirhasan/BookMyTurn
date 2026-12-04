@@ -14,11 +14,12 @@ export default function NotStaff() {
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
     <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 32 }}>
       <IconTile name={failed ? 'alert' : 'building'}/>
-      <Text accessibilityRole="header" style={[type.section, { textAlign: 'center' }]}>{failed ? 'Could not load your salon' : 'Not linked to a salon yet'}</Text>
+      <Text accessibilityRole="header" style={[type.section, { textAlign: 'center' }]}>{failed ? 'Could not load your salon' : 'No business on this account yet'}</Text>
       <Text style={[type.small, { textAlign: 'center' }]}>{failed ? loadError
-        : `${email ?? 'This account'} is not on any salon's staff list. If you work at a salon, ask the owner to add this email address in ${brand.business} → Staff, then try again. If you own a salon, register it.`}</Text>
-      <Btn label="Try again" onPress={retry}/>
-      {!failed && <Btn variant="ghost" glyph="building" label="Register your salon" onPress={() => router.push('/register')}/>}
+        : `You are signed in as ${email ?? 'this account'}. If you own a salon, set up your business now: it takes one step.`}</Text>
+      {failed ? <Btn label="Try again" onPress={retry}/> : <Btn glyph="building" label="Set up my business" onPress={() => router.push('/register')}/>}
+      {!failed && <Text style={[type.caption, { textAlign: 'center' }]}>Work at a salon? Ask the owner to add this email in {brand.business} → Staff, then tap Try again.</Text>}
+      {!failed && <Btn variant="ghost" label="Try again" onPress={retry}/>}
       <Btn variant="soft" glyph="logout" label="Sign out" onPress={() => void signOut()}/>
     </Card>
   </ScrollView></KeyboardAvoidingView>;
