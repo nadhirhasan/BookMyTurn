@@ -14,7 +14,7 @@ import { fonts, palette, type } from '@/theme';
 
 function PriceRows({ t }: { t: Ticket }) {
   const box = (label: string, value: string, tone?: 'ok' | 'dim') => <View style={{ flex: 1, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 }}>
-    <Text style={{ fontFamily: fonts.extrabold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: palette.steel }}>{label}</Text>
+    <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: palette.steel }}>{label}</Text>
     <Text style={tone === 'dim' ? { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 22, color: palette.text2, marginTop: 2 } : { fontFamily: fonts.headBold, fontSize: 18, lineHeight: 24, marginTop: 2, color: tone === 'ok' ? palette.okInk : palette.text }}>{value}</Text>
   </View>;
   if (t.status === 'completed') return <View style={{ flexDirection: 'row', gap: 8 }}>{box('Final price', LKR(t.price.agreed), 'ok')}{box('Amount paid', LKR(t.price.collected ?? t.price.agreed), 'ok')}</View>;
@@ -59,14 +59,14 @@ export default function MyQueue() {
     {st === 'in_service' && <Gradient from={palette.turnFrom} to={palette.turnTo} radius={18} style={{ padding: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLiveRegion="polite">
         <Icon name="bell" size="lg" color="#fff"/>
-        <View><Text style={{ fontFamily: fonts.bold, fontSize: 16, color: '#fff' }}>It&apos;s your turn!</Text><Text style={{ fontFamily: fonts.medium, fontSize: 12, color: '#fff', opacity: 0.9 }}>Please go to {barber}&apos;s chair.</Text></View>
+        <View><Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 16, color: '#fff' }}>It&apos;s your turn!</Text><Text style={{ flexShrink: 1, fontFamily: fonts.medium, fontSize: 12, color: '#fff', opacity: 0.9 }}>Please go to {barber}&apos;s chair.</Text></View>
       </View>
     </Gradient>}
     {st === 'in_service' && (t.price.status === 'proposed' || t.price.status === 'discuss') && <Card style={{ borderWidth: 2, borderColor: palette.teal, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Icon name="coin" size="lg" color={palette.text}/>
         <View style={{ flex: 1 }}><Text style={type.label}>Confirm your price</Text>
-          <Text style={type.small}>{barber} proposed <Text style={{ fontFamily: fonts.bold, color: palette.text }}>{LKR(t.price.proposed)}</Text> for {t.service}.</Text>
+          <Text style={type.small}>{barber} proposed <Text style={{ flexShrink: 1, fontFamily: fonts.bold, color: palette.text }}>{LKR(t.price.proposed)}</Text> for {t.service}.</Text>
           {t.price.status === 'discuss' && <Text style={[type.caption, { marginTop: 2 }]}>You asked to discuss the price. Your barber will talk to you.</Text>}
         </View>
       </View>
@@ -123,7 +123,7 @@ export default function MyQueue() {
         : <Text style={type.small}>No hairstyle selected. You can add one before the service begins.</Text>}
       {t.styleChangedAt && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="check" size="sm" color={palette.text2}/><Text style={type.caption}>Barber informed of your change at {fmtTime(t.styleChangedAt)}.</Text></View>}
       {st === 'in_service' && <Text style={type.caption}>The service has started, so the style can no longer be changed here. Talk to your barber.</Text>}
-      {!!t.notes && <Text style={[type.small, { color: palette.text }]}><Text style={{ fontFamily: fonts.bold }}>Your note:</Text> {t.notes}</Text>}
+      {!!t.notes && <Text style={[type.small, { color: palette.text }]}><Text style={{ flexShrink: 1, fontFamily: fonts.bold }}>Your note:</Text> {t.notes}</Text>}
     </Card>
     {isActive(st) && !!ref.key && <Card flat style={{ gap: 4 }}>
       <Eyebrow>Private queue key</Eyebrow>

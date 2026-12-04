@@ -10,7 +10,7 @@ if (existsSync(environmentPath)) loadEnvFile(environmentPath);
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'BookMyTurn Manager',
+  name: 'Groomio Business',
   slug: 'bookmyturn-barber',
   plugins: [
     ...(config.plugins ?? []),

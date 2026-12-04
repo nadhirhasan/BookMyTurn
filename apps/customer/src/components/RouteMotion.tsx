@@ -10,14 +10,23 @@ export function useReduceMotion() {
   useEffect(() => { let active = true; void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduced(value); }); const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced); return () => { active = false; sub.remove(); }; }, []);
   return reduced;
 }
-// Native stacks own iOS/Android movement. Web receives the same short glide.
-export function RouteMotion({ children }: { children: ReactNode }) {
+// The prototype's `.enter`: each newly shown screen fades in while rising 10px
+// (0.35s, cubic-bezier(.2,.8,.2,1)). Navigators use no slide of their own, so this is the only
+// movement, on every platform, as in the approved artifact.
+const ENTER = Easing.bezier(0.2, 0.8, 0.2, 1);
+export function useEnter(key?: unknown) {
   const reduced = useMotionPreference(), [progress] = useState(() => new Animated.Value(1));
-  useFocusEffect(useCallback(() => {
-    if (Platform.OS !== 'web' || reduced) { progress.setValue(1); return; }
+  const run = useCallback(() => {
+    if (reduced) { progress.setValue(1); return () => {}; }
     progress.setValue(0);
-    const animation = Animated.timing(progress, { toValue: 1, duration: motion.page, easing: Easing.out(Easing.cubic), useNativeDriver: false });
+    const animation = Animated.timing(progress, { toValue: 1, duration: motion.enter, easing: ENTER, useNativeDriver: Platform.OS !== 'web' });
     animation.start(); return () => animation.stop();
-  }, [progress, reduced]));
-  return <Animated.View style={{ flex: 1, minWidth: 0, opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.65, 1] }), transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }}>{children}</Animated.View>;
+  }, [progress, reduced]);
+  useEffect(() => { if (key !== undefined) return run(); }, [key, run]);
+  return { run, style: { opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] } };
+}
+export function RouteMotion({ children }: { children: ReactNode }) {
+  const { run, style } = useEnter();
+  useFocusEffect(run);
+  return <Animated.View style={[{ flex: 1, minWidth: 0 }, style]}>{children}</Animated.View>;
 }

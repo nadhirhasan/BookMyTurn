@@ -39,10 +39,14 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Royal Salon') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-akurana'), p.name, p.role, p.spec, p.status
-from (values ('Mohamed Aslam', 'manager', '', 'available'), ('Fathima Nusra', 'receptionist', '', 'available'), ('Rizwan Careem', 'barber', 'Fades and beard design', 'available'), ('Fazil Rahman', 'barber', 'Facials and treatments', 'available'), ('Imran Hussain', 'barber', 'Classic cuts', 'break')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-akurana'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Mohamed Aslam', 'manager', '', 'available', 'mohamed.akurana@royalsalon.example'), ('Fathima Nusra', 'receptionist', '', 'available', 'fathima.akurana@royalsalon.example'), ('Rizwan Careem', 'barber', 'Fades and beard design', 'available', 'rizwan.akurana@royalsalon.example'), ('Fazil Rahman', 'barber', 'Facials and treatments', 'available', 'fazil.akurana@royalsalon.example'), ('Imran Hussain', 'barber', 'Classic cuts', 'break', 'imran.akurana@royalsalon.example')) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-akurana') and t.name = p.name);
+
+update groomio_private.staff t set email = p.email
+from (values ('Mohamed Aslam', 'mohamed.akurana@royalsalon.example'), ('Fathima Nusra', 'fathima.akurana@royalsalon.example'), ('Rizwan Careem', 'rizwan.akurana@royalsalon.example'), ('Fazil Rahman', 'fazil.akurana@royalsalon.example'), ('Imran Hussain', 'imran.akurana@royalsalon.example')) p(name, email)
+where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-akurana') and t.name = p.name and t.email is null;
 
 insert into groomio_private.branches (business_id, slug, name, area, address, phone, latitude, longitude,
   opens_at, closes_at, accepting, status, hue)
@@ -56,10 +60,14 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Royal Salon') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-katugastota'), p.name, p.role, p.spec, p.status
-from (values ('Anjali Wickramasinghe', 'manager', '', 'available'), ('Dilani Perera', 'receptionist', '', 'available'), ('Tharaka Jayasinghe', 'barber', 'Skin fades', 'available'), ('Hasitha Perera', 'barber', 'Long hair and curls', 'available'), ('Shafraz Cader', 'barber', 'Beard sculpting', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-katugastota'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Anjali Wickramasinghe', 'manager', '', 'available', 'anjali.katugastota@royalsalon.example'), ('Dilani Perera', 'receptionist', '', 'available', 'dilani.katugastota@royalsalon.example'), ('Tharaka Jayasinghe', 'barber', 'Skin fades', 'available', 'tharaka.katugastota@royalsalon.example'), ('Hasitha Perera', 'barber', 'Long hair and curls', 'available', 'hasitha.katugastota@royalsalon.example'), ('Shafraz Cader', 'barber', 'Beard sculpting', 'available', 'shafraz.katugastota@royalsalon.example')) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-katugastota') and t.name = p.name);
+
+update groomio_private.staff t set email = p.email
+from (values ('Anjali Wickramasinghe', 'anjali.katugastota@royalsalon.example'), ('Dilani Perera', 'dilani.katugastota@royalsalon.example'), ('Tharaka Jayasinghe', 'tharaka.katugastota@royalsalon.example'), ('Hasitha Perera', 'hasitha.katugastota@royalsalon.example'), ('Shafraz Cader', 'shafraz.katugastota@royalsalon.example')) p(name, email)
+where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-katugastota') and t.name = p.name and t.email is null;
 
 insert into groomio_private.branches (business_id, slug, name, area, address, phone, latitude, longitude,
   opens_at, closes_at, accepting, status, hue)
@@ -73,10 +81,14 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Royal Salon') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-kandy'), p.name, p.role, p.spec, p.status
-from (values ('Sanjeewa Herath', 'manager', '', 'available'), ('Tharushi Fernando', 'receptionist', '', 'available'), ('Nimal Perera', 'barber', 'Fades and classic cuts', 'available'), ('Chaminda Bandara', 'barber', 'Beard design', 'available'), ('Dinesh Kumara', 'barber', 'Kids and baby cuts', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-kandy'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Sanjeewa Herath', 'manager', '', 'available', 'sanjeewa.kandy@royalsalon.example'), ('Tharushi Fernando', 'receptionist', '', 'available', 'tharushi.kandy@royalsalon.example'), ('Nimal Perera', 'barber', 'Fades and classic cuts', 'available', 'nimal.kandy@royalsalon.example'), ('Chaminda Bandara', 'barber', 'Beard design', 'available', 'chaminda.kandy@royalsalon.example'), ('Dinesh Kumara', 'barber', 'Kids and baby cuts', 'available', 'dinesh.kandy@royalsalon.example')) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-kandy') and t.name = p.name);
+
+update groomio_private.staff t set email = p.email
+from (values ('Sanjeewa Herath', 'sanjeewa.kandy@royalsalon.example'), ('Tharushi Fernando', 'tharushi.kandy@royalsalon.example'), ('Nimal Perera', 'nimal.kandy@royalsalon.example'), ('Chaminda Bandara', 'chaminda.kandy@royalsalon.example'), ('Dinesh Kumara', 'dinesh.kandy@royalsalon.example')) p(name, email)
+where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-kandy') and t.name = p.name and t.email is null;
 
 insert into groomio_private.branches (business_id, slug, name, area, address, phone, latitude, longitude,
   opens_at, closes_at, accepting, status, hue)
@@ -90,10 +102,14 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Royal Salon') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-peradeniya'), p.name, p.role, p.spec, p.status
-from (values ('Kamal Gunasekara', 'manager', '', 'available'), ('Ruwan Silva', 'barber', 'Textured crops', 'available'), ('Asanka Dissanayake', 'barber', 'Pompadours and slick backs', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Royal Salon'), (select id from groomio_private.branches where slug = 'royal-salon-peradeniya'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Kamal Gunasekara', 'manager', '', 'available', 'kamal.peradeniya@royalsalon.example'), ('Ruwan Silva', 'barber', 'Textured crops', 'available', 'ruwan.peradeniya@royalsalon.example'), ('Asanka Dissanayake', 'barber', 'Pompadours and slick backs', 'available', 'asanka.peradeniya@royalsalon.example')) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-peradeniya') and t.name = p.name);
+
+update groomio_private.staff t set email = p.email
+from (values ('Kamal Gunasekara', 'kamal.peradeniya@royalsalon.example'), ('Ruwan Silva', 'ruwan.peradeniya@royalsalon.example'), ('Asanka Dissanayake', 'asanka.peradeniya@royalsalon.example')) p(name, email)
+where t.branch_id = (select id from groomio_private.branches where slug = 'royal-salon-peradeniya') and t.name = p.name and t.email is null;
 
 insert into groomio_private.businesses (name, blurb, status, is_demo)
 select 'Kumar Salon', 'Family barbershop in town', 'active', true
@@ -124,9 +140,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Kumar Salon') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Kumar Salon'), (select id from groomio_private.branches where slug = 'kumar-salon-akurana'), p.name, p.role, p.spec, p.status
-from (values ('Kavinda Peiris', 'barber', 'Senior stylist', 'available'), ('Janaka Fernando', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Kumar Salon'), (select id from groomio_private.branches where slug = 'kumar-salon-akurana'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Kavinda Peiris', 'barber', 'Senior stylist', 'available', null), ('Janaka Fernando', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'kumar-salon-akurana') and t.name = p.name);
 
 insert into groomio_private.businesses (name, blurb, status, is_demo)
@@ -158,9 +174,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Crown & Blade') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Crown & Blade'), (select id from groomio_private.branches where slug = 'crown-blade-colombo-07'), p.name, p.role, p.spec, p.status
-from (values ('Mubarak Ali', 'barber', 'Senior stylist', 'available'), ('Roshan Gomes', 'barber', 'Senior stylist', 'available'), ('Isuru Bandara', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Crown & Blade'), (select id from groomio_private.branches where slug = 'crown-blade-colombo-07'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Mubarak Ali', 'barber', 'Senior stylist', 'available', null), ('Roshan Gomes', 'barber', 'Senior stylist', 'available', null), ('Isuru Bandara', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'crown-blade-colombo-07') and t.name = p.name);
 
 insert into groomio_private.branches (business_id, slug, name, area, address, phone, latitude, longitude,
@@ -175,9 +191,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Crown & Blade') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Crown & Blade'), (select id from groomio_private.branches where slug = 'crown-blade-nugegoda'), p.name, p.role, p.spec, p.status
-from (values ('Isuru Bandara', 'barber', 'Senior stylist', 'available'), ('Hiran Jayawardena', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Crown & Blade'), (select id from groomio_private.branches where slug = 'crown-blade-nugegoda'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Isuru Bandara', 'barber', 'Senior stylist', 'available', null), ('Hiran Jayawardena', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'crown-blade-nugegoda') and t.name = p.name);
 
 insert into groomio_private.businesses (name, blurb, status, is_demo)
@@ -209,9 +225,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Fade Lab') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Fade Lab'), (select id from groomio_private.branches where slug = 'fade-lab-dehiwala'), p.name, p.role, p.spec, p.status
-from (values ('Anil Weerasinghe', 'barber', 'Senior stylist', 'available'), ('Zaid Marikar', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Fade Lab'), (select id from groomio_private.branches where slug = 'fade-lab-dehiwala'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Anil Weerasinghe', 'barber', 'Senior stylist', 'available', null), ('Zaid Marikar', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'fade-lab-dehiwala') and t.name = p.name);
 
 insert into groomio_private.businesses (name, blurb, status, is_demo)
@@ -243,9 +259,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Urban Edge') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Urban Edge'), (select id from groomio_private.branches where slug = 'urban-edge-kollupitiya'), p.name, p.role, p.spec, p.status
-from (values ('Kavinda Peiris', 'barber', 'Senior stylist', 'available'), ('Janaka Fernando', 'barber', 'Senior stylist', 'available'), ('Mubarak Ali', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Urban Edge'), (select id from groomio_private.branches where slug = 'urban-edge-kollupitiya'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Kavinda Peiris', 'barber', 'Senior stylist', 'available', null), ('Janaka Fernando', 'barber', 'Senior stylist', 'available', null), ('Mubarak Ali', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'urban-edge-kollupitiya') and t.name = p.name);
 
 insert into groomio_private.branches (business_id, slug, name, area, address, phone, latitude, longitude,
@@ -260,9 +276,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'Urban Edge') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'Urban Edge'), (select id from groomio_private.branches where slug = 'urban-edge-mount-lavinia'), p.name, p.role, p.spec, p.status
-from (values ('Mubarak Ali', 'barber', 'Senior stylist', 'available'), ('Roshan Gomes', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'Urban Edge'), (select id from groomio_private.branches where slug = 'urban-edge-mount-lavinia'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Mubarak Ali', 'barber', 'Senior stylist', 'available', null), ('Roshan Gomes', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'urban-edge-mount-lavinia') and t.name = p.name);
 
 insert into groomio_private.businesses (name, blurb, status, is_demo)
@@ -294,9 +310,9 @@ from (values ('Haircut', 800), ('Beard trimming', 500), ('Haircut and beard', 12
 join groomio_private.services v on v.business_id = (select id from groomio_private.businesses where is_demo and name = 'The Gentleman''s Chair') and v.name = p.name
 on conflict do nothing;
 
-insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select (select id from groomio_private.businesses where is_demo and name = 'The Gentleman''s Chair'), (select id from groomio_private.branches where slug = 'the-gentlemans-chair-nugegoda'), p.name, p.role, p.spec, p.status
-from (values ('Isuru Bandara', 'barber', 'Senior stylist', 'available'), ('Hiran Jayawardena', 'barber', 'Senior stylist', 'available')) p(name, role, spec, status)
+insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select (select id from groomio_private.businesses where is_demo and name = 'The Gentleman''s Chair'), (select id from groomio_private.branches where slug = 'the-gentlemans-chair-nugegoda'), p.name, p.role, p.spec, p.status, p.email
+from (values ('Isuru Bandara', 'barber', 'Senior stylist', 'available', null), ('Hiran Jayawardena', 'barber', 'Senior stylist', 'available', null)) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = (select id from groomio_private.branches where slug = 'the-gentlemans-chair-nugegoda') and t.name = p.name);
 
 commit;

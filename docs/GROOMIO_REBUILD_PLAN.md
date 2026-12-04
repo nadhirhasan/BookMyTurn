@@ -54,14 +54,32 @@ provider is configured ([Final.md §21, §36](Final.md)).
 Not in the prototype, kept by decision: appointments (request, list, cancel) and QR scanning.
 Changed from the prototype: sign-in uses an email address, because mobile-number accounts need an
 SMS provider, which is not configured yet.
-The Business app still calls the v1 API until Phase 3, so it will not work against the v2 database
-in between.
 
 ## Phase 3: Business app queue, roles and barber flow
 
-Role sign-in, owner/manager/receptionist/barber tabs, queue management with filters, arrival
-verification with lockout, walk-ins, assignment, absent/cancel/reinstate, barber My queue,
-Now serving with price proposal and completion, availability, staff transfers.
+- [x] Staff API `groomio_staff(action, data)` with every role and branch check on the server
+  ([supabase/README.md](../supabase/README.md)); SQL tests in `supabase/tests/groomio_staff.sql`.
+- [x] Staff accounts: the owner adds a staff member with their email; signing in with that confirmed
+  email links the account. Demo Royal Salon staff have `firstname.area@royalsalon.example` emails.
+- [x] Business sign-in, forgot password with a 6-digit code, and a screen for accounts that are not on
+  any staff list.
+- [x] Role tabs from the prototype: owner (Dashboard, Queue, Branches, Staff, Services), manager (Branch
+  overview, Queue, Barbers, Assist), receptionist (Queue, Barbers, Assist), barber (My queue, Now serving).
+- [x] Queue management with status and branch filters, arrival verification with the five-attempt branch
+  lockout, walk-ins (named or anonymous), barber assignment, absent, cancel, reinstate with a new code.
+- [x] Barber personal dashboard (remote and in-salon lists, breaks, shifts) and Now serving: hairstyle
+  gallery, customer photo and instructions, price proposal or in-person agreement, revised prices with a
+  reason, completion with amount collected and payment method, cancel or return to the queue.
+- [x] Barber availability by managers, customer assistance search with queue alert resend, owner branch
+  selector, branch editing, new branches pending approval, staff add/edit/remove/transfer, services and
+  per-branch starting prices.
+- [x] Live updates: the board refreshes every 5 seconds and after every action.
+- [x] Browser tests rewritten for the Business app (20 tests in Edge); the v1 cross-app tests are replaced
+  by the SQL test that joins as a customer and serves as staff.
+
+Deferred to Phase 4 (prototype tabs not shown yet): Expenses, Finance, Performance, My performance and
+Reports, plus the dashboard's money summary. Deferred to Phase 5: Hairstyles, AI Assistant, admin and
+salon registration.
 
 ## Phase 4: finance
 

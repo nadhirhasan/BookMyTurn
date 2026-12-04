@@ -70,7 +70,7 @@ export default function SalonProfile() {
     <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <View><Eyebrow>Queue at this salon</Eyebrow>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-          <Text style={{ fontFamily: fonts.headBold, fontSize: 28, lineHeight: 34, color: palette.tealDark }}>{salon.queue}</Text><Text style={type.small}>customers in the queue</Text>
+          <Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: 28, lineHeight: 34, color: palette.tealDark }}>{salon.queue}</Text><Text style={type.small}>customers in the queue</Text>
         </View>
       </View>
       <Pill label={salon.open ? 'Live' : 'Closed'} tone={salon.open ? 'ok' : 'grey'}/>

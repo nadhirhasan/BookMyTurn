@@ -45,7 +45,7 @@ export default function Welcome() {
       <Hello>
         <Eyebrow color="#fff" style={{ opacity: 0.8 }}><Text style={{ textTransform: 'none', letterSpacing: 0 }}>{brand.name}</Text> · Customer app</Eyebrow>
         <Text accessibilityRole="header" style={[type.hero, { marginTop: 6 }]}>Join the queue from anywhere</Text>
-        <Text style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.85 }}>{brand.tagline}</Text>
+        <Text style={{ flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.85 }}>{brand.tagline}</Text>
       </Hello>
       <Btn label="Continue as Guest" size="lg" block onPress={continueAsGuest}/>
       <Text style={[type.caption, { textAlign: 'center', marginTop: -6 }]}>No account or password needed. Browse, pick a style and join a queue.</Text>
@@ -71,7 +71,7 @@ export default function Welcome() {
         </View>
         <Btn label="Reopen my queue" variant="soft" loading={reopening} onPress={() => void reopen()}/>
       </Card>
-      <Note glyph="shield"><Text style={{ fontFamily: fonts.bold }}>Secure sign-in.</Text> Passwords are handled by the Groomio account service and never stored on this device. Repeated failed attempts pause sign-in for 5 minutes.</Note>
+      <Note glyph="shield"><Text style={{ flexShrink: 1, fontFamily: fonts.bold }}>Secure sign-in.</Text> Passwords are handled by the Groomio account service and never stored on this device. Repeated failed attempts pause sign-in for 5 minutes.</Note>
     </View>
     <ForgotPassword step={forgot} setStep={setForgot} initial={id}/>
   </Screen>;

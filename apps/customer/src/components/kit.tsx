@@ -1,14 +1,14 @@
 // Groomio component kit shared by the Customer and Business apps.
 // Each piece mirrors the approved prototype's CSS (sizes, radii, borders, weights and feedback).
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, Easing, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { X, type LucideIcon } from 'lucide-react-native';
 import { Icon as Glyph, type IconName } from './Icon';
 import { PressableMotion } from './PressableMotion';
 import { useMotionPreference } from './RouteMotion';
-import { colors, fonts, layout, palette, shadows, type } from '@/theme';
+import { colors, fonts, layout, motion, palette, shadows, type } from '@/theme';
 
 type Tone = 'teal' | 'ok' | 'warn' | 'bad' | 'grey' | 'sim';
 const toneColors: Record<Tone, { bg: string; fg: string; dot: string }> = {
@@ -125,7 +125,7 @@ export function Avatar({ name, size = 48, color = palette.steel, uri, status, le
   const initials = name.trim().split(/\s+/).map(w => w[0] ?? '').slice(0, letters).join('').toUpperCase() || '?';
   return <View style={{ width: size, height: size }}>
     {uri ? <Image source={{ uri }} accessibilityLabel={`${name} photo`} style={{ width: size, height: size, borderRadius: size / 2 }}/>
-      : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.headBold, fontSize: size * 0.31, color: colors.onAction }}>{initials}</Text></View>}
+      : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Text style={{ flexShrink: 1, fontFamily: fonts.headBold, fontSize: size * 0.31, color: colors.onAction }}>{initials}</Text></View>}
     {status && <Dot tone={status === 'available' ? 'ok' : status === 'break' ? 'warn' : 'grey'} size={12} style={{ position: 'absolute', right: 0, bottom: 0, borderWidth: 2, borderColor: palette.white }}/>}
   </View>;
 }
@@ -141,20 +141,49 @@ export function Wordmark({ width = 220 }: { width?: number }) {
   return <Image source={require('../../assets/brand/wordmark.png')} accessibilityLabel="Groomio. Convenience Redefined." style={{ width, height: width * 0.71 }} resizeMode="contain"/>;
 }
 
-/** Bottom sheet (`.ov` + `.sheet`) with a title row and close button. */
+/** Bottom sheet (`.ov` + `.sheet`): the overlay fades in (0.25s) while the sheet rises 40px and
+ * fades in (0.32s, cubic-bezier(.2,.8,.2,1)); closing reverses in 0.2s, as in the prototype. It rises
+ * with the keyboard on iOS (Android resizes the window), stays below the status bar, and scrolls its
+ * body so the focused field is never hidden. */
 export function Sheet({ visible, title, onClose, children, footer }: { visible: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const reduced = useMotionPreference();
-  return <Modal visible={visible} transparent animationType={reduced ? 'none' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
-    <View style={k.overlay}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={StyleSheet.absoluteFill}/>
-      <View style={[k.sheet, { paddingBottom: 20 + insets.bottom }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}><Text accessibilityRole="header" style={[type.section, { flex: 1 }]}>{title}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={k.x}><X size={18} color={palette.steel}/></Pressable></View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
-        {footer && <View style={{ marginTop: 14, gap: 8 }}>{footer}</View>}
-      </View>
-    </View>
+  const [shown, setShown] = useState(visible);
+  const [fade] = useState(() => new Animated.Value(0));
+  const [rise] = useState(() => new Animated.Value(0));
+  if (visible && !shown) setShown(true);
+  useEffect(() => {
+    const native = Platform.OS !== 'web';
+    if (visible) {
+      fade.setValue(0); rise.setValue(0);
+      const a = Animated.parallel([
+        Animated.timing(fade, { toValue: 1, duration: reduced ? 0 : 250, easing: Easing.linear, useNativeDriver: native }),
+        Animated.timing(rise, { toValue: 1, duration: reduced ? 0 : motion.sheet, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: native }),
+      ]);
+      a.start(); return () => a.stop();
+    }
+    const a = Animated.parallel([
+      Animated.timing(fade, { toValue: 0, duration: reduced ? 0 : 200, useNativeDriver: native }),
+      Animated.timing(rise, { toValue: 0.25, duration: reduced ? 0 : 200, useNativeDriver: native }),
+    ]);
+    a.start(({ finished }) => { if (finished) setShown(false); });
+    return () => a.stop();
+  }, [visible, reduced, fade, rise]);
+  if (!shown && !visible) return null;
+  return <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <Animated.View style={[k.overlay, { opacity: fade }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={StyleSheet.absoluteFill}/>
+        <Animated.View style={[k.sheet, { paddingBottom: 20 + insets.bottom, maxHeight: Math.max(240, Math.min(height * 0.92, height - insets.top - 12)),
+          opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}><Text accessibilityRole="header" style={[type.section, { flex: 1 }]}>{title}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={8} style={k.x}><X size={18} color={palette.steel}/></Pressable></View>
+          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 14, paddingBottom: 4 }}>{children}</ScrollView>
+          {footer && <View style={{ marginTop: 14, gap: 8 }}>{footer}</View>}
+        </Animated.View>
+      </Animated.View>
+    </KeyboardAvoidingView>
   </Modal>;
 }
 
@@ -174,7 +203,7 @@ export function ToastProvider({ children, bottomOffset = 86 }: { children: React
   }, []);
   return <ToastContext value={show}>{children}
     <View pointerEvents="none" accessibilityLiveRegion="polite" style={[k.toastBox, { bottom: bottomOffset + insets.bottom }]}>
-      {items.map(t => <View key={t.id} style={[k.toast, { backgroundColor: t.tone === 'good' ? palette.tealDark : t.tone === 'alert' ? '#1F6F5F' : palette.text }]}><Text style={{ fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.onAction }}>{t.text}</Text></View>)}
+      {items.map(t => <View key={t.id} style={[k.toast, { backgroundColor: t.tone === 'good' ? palette.tealDark : t.tone === 'alert' ? '#1F6F5F' : palette.text }]}><Text style={{ flexShrink: 1, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.onAction }}>{t.text}</Text></View>)}
     </View>
   </ToastContext>;
 }
@@ -188,7 +217,7 @@ const k = StyleSheet.create({
   btnLg: { minHeight: 50, paddingVertical: 14 },
   btnGhost: { backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.teal },
   card: { backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: layout.radius.card, padding: 16 },
-  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99 },
+  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, maxWidth: '100%', flexShrink: 1 },
   chip: { minHeight: 34, borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.white, borderRadius: 99, paddingHorizontal: 13, paddingVertical: 6, justifyContent: 'center' },
   chipOn: { backgroundColor: palette.teal, borderColor: palette.teal },
   chipText: { fontFamily: fonts.bold, fontSize: 12.5, lineHeight: 17 },
@@ -203,7 +232,7 @@ const k = StyleSheet.create({
   sw: { width: 42, height: 24, borderRadius: 99, backgroundColor: palette.steelLight, justifyContent: 'center' },
   swKnob: { position: 'absolute', top: 3, width: 18, height: 18, borderRadius: 9, backgroundColor: palette.white, boxShadow: '0 1px 3px rgba(0,0,0,0.2)' },
   overlay: { flex: 1, backgroundColor: palette.overlay, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 520, maxHeight: '92%', backgroundColor: palette.white, borderTopLeftRadius: layout.radius.sheet, borderTopRightRadius: layout.radius.sheet, padding: 20 },
+  sheet: { width: '100%', maxWidth: 520, backgroundColor: palette.white, borderTopLeftRadius: layout.radius.sheet, borderTopRightRadius: layout.radius.sheet, padding: 20 },
   x: { width: 32, height: 32, borderRadius: 10, backgroundColor: palette.bg, alignItems: 'center', justifyContent: 'center' },
   toastBox: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8, paddingHorizontal: 16, zIndex: 90 },
   toast: { maxWidth: 420, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 11, boxShadow: shadows.toast },

@@ -1,4 +1,6 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet, type TextStyle } from 'react-native';
+// Headings balance their lines like the prototype (`text-wrap: balance`); browsers only.
+const balance = (Platform.OS === 'web' ? { textWrap: 'balance' } : {}) as TextStyle;
 // Groomio design system, shared by the Customer and Business apps.
 // Values follow the approved prototype: teal actions, steel secondary text, cool white surfaces.
 export const palette = {
@@ -32,20 +34,21 @@ export const fonts={
 export const layout={maxWidth:480,gutter:16,radius:{card:18,button:12,small:10,input:12,chip:99,sheet:22,hero:22}};
 export const motion={page:280,sheet:320,press:120,release:180,enter:350};
 export const shadows={card:'0 1px 2px rgba(36,52,58,0.05), 0 8px 24px rgba(36,52,58,0.07)',lift:'0 10px 28px rgba(6,148,148,0.14)',cta:'0 10px 24px rgba(6,148,148,0.35)',toast:'0 12px 30px rgba(0,0,0,0.2)',seg:'0 2px 8px rgba(6,148,148,0.35)'};
+// flexShrink lets text in a row wrap on iOS and Android instead of running past the screen edge.
 export const type=StyleSheet.create({
- title:{fontFamily:fonts.headBold,fontSize:22,lineHeight:27,color:colors.text},
- hero:{fontFamily:fonts.headBold,fontSize:21,lineHeight:26,color:colors.onAction},
- section:{fontFamily:fonts.headBold,fontSize:18,lineHeight:22,color:colors.text},
- h3:{fontFamily:fonts.headBold,fontSize:15,lineHeight:19,color:colors.text},
- h4:{fontFamily:fonts.headBold,fontSize:13,lineHeight:16,color:colors.text},
- body:{fontFamily:fonts.medium,fontSize:14,lineHeight:21,color:colors.text},
- label:{fontFamily:fonts.bold,fontSize:14,lineHeight:20,color:colors.text},
- small:{fontFamily:fonts.medium,fontSize:12,lineHeight:18,color:colors.muted},
- caption:{fontFamily:fonts.medium,fontSize:11,lineHeight:16,color:colors.muted},
- eyebrow:{fontFamily:fonts.extrabold,fontSize:10.5,lineHeight:14,letterSpacing:0.95,textTransform:'uppercase',color:colors.steel},
- fieldLabel:{fontFamily:fonts.extrabold,fontSize:11.5,lineHeight:15,letterSpacing:0.35,color:colors.steel},
- button:{fontFamily:fonts.extrabold,fontSize:13.5,lineHeight:18},
- pill:{fontFamily:fonts.extrabold,fontSize:11,lineHeight:15},
- brand:{fontFamily:fonts.headBold,fontSize:15,letterSpacing:0.9,color:colors.actionDark},
+ title:{flexShrink:1,fontFamily:fonts.headBold,fontSize:22,lineHeight:27,color:colors.text,...balance},
+ hero:{flexShrink:1,fontFamily:fonts.headBold,fontSize:21,lineHeight:26,color:colors.onAction,...balance},
+ section:{flexShrink:1,fontFamily:fonts.headBold,fontSize:18,lineHeight:22,color:colors.text,...balance},
+ h3:{flexShrink:1,fontFamily:fonts.headBold,fontSize:15,lineHeight:19,color:colors.text,...balance},
+ h4:{flexShrink:1,fontFamily:fonts.headBold,fontSize:13,lineHeight:16,color:colors.text,...balance},
+ body:{flexShrink:1,fontFamily:fonts.medium,fontSize:14,lineHeight:21,color:colors.text},
+ label:{flexShrink:1,fontFamily:fonts.bold,fontSize:14,lineHeight:20,color:colors.text},
+ small:{flexShrink:1,fontFamily:fonts.medium,fontSize:12,lineHeight:18,color:colors.muted},
+ caption:{flexShrink:1,fontFamily:fonts.medium,fontSize:11,lineHeight:16,color:colors.muted},
+ eyebrow:{flexShrink:1,fontFamily:fonts.extrabold,fontSize:10.5,lineHeight:14,letterSpacing:0.95,textTransform:'uppercase',color:colors.steel},
+ fieldLabel:{flexShrink:1,fontFamily:fonts.extrabold,fontSize:11.5,lineHeight:15,letterSpacing:0.35,color:colors.steel},
+ button:{flexShrink:1,fontFamily:fonts.extrabold,fontSize:13.5,lineHeight:18},
+ pill:{flexShrink:1,fontFamily:fonts.extrabold,fontSize:11,lineHeight:15},
+ brand:{flexShrink:1,fontFamily:fonts.headBold,fontSize:15,letterSpacing:0.9,color:colors.actionDark},
 });
 export const brand={name:'Groomio',tagline:'Convenience Redefined.',business:'Groomio Business'};

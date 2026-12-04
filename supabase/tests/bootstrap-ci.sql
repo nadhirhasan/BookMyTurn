@@ -18,6 +18,7 @@ grant usage on schema auth, public to anon, authenticated, service_role;
 create table auth.users (
   id uuid primary key,
   email text,
+  email_confirmed_at timestamptz,
   raw_user_meta_data jsonb default '{}'::jsonb
 );
 create function auth.uid() returns uuid language sql stable as $$

@@ -102,10 +102,16 @@ on conflict do nothing;`);
     const people = z.id === 'royal'
       ? STAFF[d.k]
       : Array.from({ length: FACTOR[d.k] >= 1 ? 3 : 2 }, (_, i) => [GEN[(bi * 2 + i) % GEN.length], 'barber', 'Senior stylist']);
-    ds.push(`insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status)
-select ${zid}, ${bid}, p.name, p.role, p.spec, p.status
-from (values ${people.map((p) => `(${q(p[0])}, ${q(p[1])}, ${q(p[2] || '')}, ${q(p[3] || 'available')})`).join(', ')}) p(name, role, spec, status)
+    // Royal Salon staff get demo sign-in emails (firstname.area@royalsalon.example), as in the
+    // prototype. Signing in with that confirmed email links the account to the staff record.
+    const email = (p) => z.id === 'royal' ? `${p[0].split(' ')[0].toLowerCase()}.${slug(d.area)}@royalsalon.example` : null;
+    ds.push(`insert into groomio_private.staff (business_id, branch_id, name, role, specialty, status, email)
+select ${zid}, ${bid}, p.name, p.role, p.spec, p.status, p.email
+from (values ${people.map((p) => `(${q(p[0])}, ${q(p[1])}, ${q(p[2] || '')}, ${q(p[3] || 'available')}, ${email(p) ? q(email(p)) : 'null'})`).join(', ')}) p(name, role, spec, status, email)
 where not exists (select 1 from groomio_private.staff t where t.branch_id = ${bid} and t.name = p.name);`);
+    if (z.id === 'royal') ds.push(`update groomio_private.staff t set email = p.email
+from (values ${people.map((p) => `(${q(p[0])}, ${q(email(p))})`).join(', ')}) p(name, email)
+where t.branch_id = ${bid} and t.name = p.name and t.email is null;`);
   });
 }
 ds.push('commit;', '');

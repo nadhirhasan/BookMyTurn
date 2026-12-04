@@ -2,7 +2,6 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
-import { useMotionPreference } from '@/components/RouteMotion';
 import { isActive } from '@/lib/groomio/types';
 import { useGroomio } from '@/providers/GroomioProvider';
 import { fonts, palette } from '@/theme';
@@ -33,7 +32,7 @@ function CustomerNav({ state, navigation }: BarProps) {
           style={{ flex: 1, alignItems: 'center', gap: 2, padding: 6, borderRadius: 12 }}>
           {on && <View style={{ position: 'absolute', top: -7, width: 26, height: 3, borderRadius: 3, backgroundColor: palette.teal }}/>}
           <Icon name={tab.icon} size="lg" color={color}/>
-          <Text style={{ fontFamily: fonts.extrabold, fontSize: 11, lineHeight: 15, color }}>{tab.label}</Text>
+          <Text style={{ flexShrink: 1, fontFamily: fonts.extrabold, fontSize: 11, lineHeight: 15, color }}>{tab.label}</Text>
           {tab.name === 'queue' && ahead != null && <View style={{ position: 'absolute', top: 2, left: '50%', marginLeft: 6, backgroundColor: palette.bad, borderRadius: 99, paddingHorizontal: 5 }}>
             <Text style={{ color: '#fff', fontFamily: fonts.extrabold, fontSize: 9, lineHeight: 15 }}>{ahead}</Text>
           </View>}
@@ -44,8 +43,7 @@ function CustomerNav({ state, navigation }: BarProps) {
 }
 
 export default function TabLayout() {
-  const reduced = useMotionPreference();
-  return <Tabs tabBar={props => <CustomerNav {...(props as unknown as BarProps)}/>} screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'fade', transitionSpec: { animation: 'timing', config: { duration: 180 } } }}>
+  return <Tabs tabBar={props => <CustomerNav {...(props as unknown as BarProps)}/>} screenOptions={{ headerShown: false, animation: 'none' }}>
     {TABS.map(t => <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }}/>)}
   </Tabs>;
 }

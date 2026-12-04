@@ -34,7 +34,7 @@ export function SalonRow({ salon }: { salon: Salon }) {
         {salon.reviewCount > 0 && <Text style={type.caption}>({salon.reviewCount})</Text>}
         <Pill label={salon.open ? 'Open' : 'Closed'} tone={salon.open ? 'ok' : 'grey'}/>
       </View>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: palette.tealDark }}>{salon.open ? `${salon.queue} in queue` : `Opens ${salon.opensAt}`}</Text>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.bold, fontSize: 11, color: palette.tealDark }}>{salon.open ? `${salon.queue} in queue` : `Opens ${salon.opensAt}`}</Text>
     </View>
   </Card>;
 }
@@ -58,7 +58,7 @@ export default function Home() {
     <CTop title="Explore salons"/>
     <Hello>
       <Text accessibilityRole="header" style={type.hero}>{greeting}{!isGuest && first ? `, ${first}` : ''}</Text>
-      <Text style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.85 }}>Pick the salon you&apos;ll visit and join its queue from anywhere.</Text>
+      <Text style={{ flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: '#fff', opacity: 0.85 }}>Pick the salon you&apos;ll visit and join its queue from anywhere.</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 12, marginTop: 14 }}>
         <Icon name="search" color={palette.steel}/>
         <TextInput accessibilityLabel="Search salons, areas or services" placeholder="Search salons, areas or services" placeholderTextColor={palette.text2} value={query} onChangeText={setQuery}
